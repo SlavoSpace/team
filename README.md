@@ -23,3 +23,14 @@ Grudzień zespół układa w arkuszu: publikacja grudnia w Harmonogramie jest wy
 w zakładce „Grafik” widzi informację o arkuszu. Pod nią formularz deklaracji na styczeń 2027 (`MIES_DEKL`, termin 15.12).
 Harmonogram HR zostaje na grudniu (`MIES_PLAN`). Bez zmian w bazie: `team_pref_zapisz` przyjmuje dowolny miesiąc,
 a `team_dane` oddaje deklaracje wszystkich miesięcy — strona wybiera właściwy.
+
+## 1.5 · 26.11.2026 — etap 1 grafiku sekcji: szefowie sekcji, rola główna, osoby prowadzące
+
+- Nowe role na zmianie: Szef Kucharz, Szef Pomoc, Szef Zmywak, Szef Kelner, Szef Helpdesk (lider dnia w sekcji, liczy się do obsady,
+  może mieć własną stawkę). Dawny „Szef” (Kierownik Zmiany) zostaje do 31.12 — raporty dnia i grudzień liczą go po staremu.
+- Rola główna na karcie osoby (`zal.glowna`, chipy w sekcji Role): wybrana przez HR albo ustalona sama (rola pełniona najczęściej,
+  bez Kierownika Zmiany). Wyznacza sekcję domową; Załoga grupuje według niej, Harmonogram grudnia zostaje bez zmian.
+- `SEKCJE` (Kucharze, Pomoc, Helpdesk, Kelnerzy, Zmywak, Magazyn, Dyspozytorzy) i panel „Osoby prowadzące grafik” w Załodze;
+  osoby prowadzące w dokumencie stanu `sekcje` (HR i Architekt zmieniają, Zarząd ogląda).
+- Baza: rola `hr_grafik` w module Zespół (manager czyta ją z `role_modulow`), `_team_kto` zwraca `grafik`,
+  `_team_stan_zapisz` przyjmuje klucze `sekcje` i `rozl`, `team_dodaj_osobe` zna role szefów.

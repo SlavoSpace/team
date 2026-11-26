@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.4.5 · 2026-11-26">
+<meta name="team-wersja" content="1.5 · 2026-11-26">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -663,6 +663,13 @@ details.liczby summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .fg .btn{height:44px;min-height:44px;border-radius:10px;justify-content:center;font-size:14px}
 .fg .stan-t{margin-top:-4px}
 .fg.terminy{row-gap:12px}
+.mini-chip.gl{font-weight:700;border-color:var(--tekst2)}
+.tab.sek td{vertical-align:middle}
+.sek-kto{display:flex;flex-wrap:wrap;gap:6px}
+.sek-os{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 2px 0 12px;border:1px solid var(--ramka);border-radius:999px;font-size:13.5px;background:var(--pow3)}
+.sek-os .ikbtn{width:28px;height:28px;min-width:28px;min-height:28px;border:0;background:transparent}
+.tab.sek select.sel{min-height:40px;height:40px;border-radius:10px;font-size:15px;min-width:200px;width:100%}
+.gl-w .mala{flex-basis:100%;margin-top:2px}
 .fg.terminy .stan-t{margin-top:0;align-self:end;min-height:44px;display:flex;align-items:center}
 @media (max-width:520px){.fg .c2{grid-column:span 3}.fg .p6{grid-column:span 6}}
 .rz{border:1px solid var(--ramka);border-radius:12px;padding:10px 12px;background:var(--pow2);display:flex;flex-direction:column;gap:4px;font-size:13.5px}
@@ -2522,7 +2529,7 @@ Object.assign(ik, {
   moneta: SVG('<rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>')
 });
 const ROLA_1 = { Szef: 'Kierownik Zmiany', Kucharz: 'Kucharz', Pomoc: 'Pomoc Kuchni', Zmywak: 'Zmywak', Pakowanie: 'Pakowanie', Kelner: 'Kelner', 'Obsługa': 'Helpdesk', Magazyn: 'Magazynier', Dyspozytor: 'Dyspozytor Transportu', 'Social Media': 'Social Media', 'HR Manager': 'HR Manager', 'Zarząd': 'Zarząd' };
-const ROLE_ZM = ['Szef', 'Kucharz', 'Pomoc', 'Zmywak', 'Pakowanie', 'Kelner', 'Obsługa', 'Magazyn', 'Dyspozytor']; // role na zmianie (grafik)
+const ROLE_ZM = ['Szef', 'Kucharz', 'Pomoc', 'Zmywak', 'Pakowanie', 'Kelner', 'Obsługa', 'Magazyn', 'Dyspozytor', 'Szef Kucharz', 'Szef Pomoc', 'Szef Zmywak', 'Szef Kelner', 'Szef Helpdesk']; // role na zmianie (grafik); od 1.5 także szefowie sekcji, „Szef” = Kierownik Zmiany do 31.12
 const ROLE_DOD = ['Social Media']; // zadanie dodatkowe na zmianie — dopłata za dzień
 const ROLE_BIURO = ['HR Manager', 'Zarząd']; // poza grafikiem zmian
 const ROLE_K = [...ROLE_ZM, ...ROLE_DOD, ...ROLE_BIURO];
@@ -2689,11 +2696,11 @@ const opcjeMiesPoz = () => MIES_POZ.map(([v, n]) => `<option value="${v}">${esc(
 function sekcjaRol(id) {
   const p = P[id], z = zalR(id), x = S.res ? osobaPlan(id) : null;
   const chip = r => `<button data-a="zRola" data-id="${id}" data-r="${esc(r)}" aria-pressed="${p.role.includes(r)}">${esc(ROLA_1[r])}</button>`;
-  const grupy = [['Na zmianie', ROLE_ZM, 'Grafik obsadza najpierw rolę pełnioną najczęściej, pozostałymi łata luki'], ['Dodatkowe', ROLE_DOD, 'Dopłata za dzień, w którym je wykonuje'], ['Biuro', ROLE_BIURO, 'Poza grafikiem zmian']];
+  const grupy = [['Na zmianie', ROLE_ZM.filter(r => r !== 'Szef' && !SZEF_ROLE.includes(r)), 'Rola główna wyznacza sekcję, pozostałe role łatają luki'], ['Szefowie', [...SZEF_ROLE, ...(p.role.includes('Szef') || dzisIso() <= '2026-12-31' ? ['Szef'] : [])], 'Lider dnia w sekcji; Kierownik Zmiany zostaje do 31.12'], ['Dodatkowe', ROLE_DOD, 'Dopłata za dzień, w którym je wykonuje'], ['Biuro', ROLE_BIURO, 'Poza grafikiem zmian']];
   const altN = x ? Object.keys(x.alt || {}).length : 0, smN = x ? x.smN || 0 : 0;
   const w = [altN ? `${altN} ${odm(altN, 'zmiana', 'zmiany', 'zmian')} w innej roli` : '', smN ? `${smN} ${odm(smN, 'dyżur', 'dyżury', 'dyżurów')} SM` : ''].filter(Boolean).join(' · ');
   return `<div class="sz-sek">${sekG('Role', w ? `grudzień: ${w}` : '')}
-    ${grupy.map(([n, list, opis]) => `<div class="rg"><span class="rg-n" title="${esc(opis)}">${n}</span><div class="chipy" role="group" aria-label="${n}">${list.map(chip).join('')}</div></div>`).join('')}</div>`;
+    ${grupy.map(([n, list, opis]) => `<div class="rg"><span class="rg-n" title="${esc(opis)}">${n}</span><div class="chipy" role="group" aria-label="${n}">${list.map(chip).join('')}</div></div>`).join('')}${wierszGlownej(id)}</div>`;
 }
 
 function sekcjaStawek(id) {
@@ -2778,17 +2785,17 @@ function renderZaloga() {
   const prosby = S.wnioski.filter(w => w.stan === 'nowy' && ['pozyczka', 'zaliczka', 'inne'].includes(w.typ)).length;
   let doOdn = 0, bezDat = 0;
   ludzie.forEach(p => { const z = zalR(p.id); [z.badania, z.bhp, z.pobyt].forEach(v => { const st = terminStan(v); if (st.kl === 'uw' || st.kl === 'zle') doOdn++; }); if (!z.badania || !z.bhp) bezDat++; });
-  const role = ROLE_K;                                                                                              // zawsze wszystkie role — stały układ przycisków
+  const role = ROLE_K.filter(r => !SZEF_ROLE.includes(r));                                                          // stały układ przycisków; „Szefowie” = szefowie sekcji i Kierownicy Zmiany
   const filtr = role.includes(S.zFiltr) ? S.zFiltr : 'wszyscy', miejsce = S.zMiejsce === 'F' || S.zMiejsce === 'R' ? S.zMiejsce : '';
   const wMiejscu = p => !miejsce || !!lokEff(p.id)[miejsce];
-  const chipF = f => `<button data-a="zFiltr" data-f="${esc(f)}" aria-pressed="${filtr === f}">${f === 'wszyscy' ? 'Wszyscy' : esc(ROLE_N[f] || ROLA_1[f])}</button>`;
+  const chipF = f => `<button data-a="zFiltr" data-f="${esc(f)}" aria-pressed="${filtr === f}">${f === 'wszyscy' ? 'Wszyscy' : f === 'Szef' ? 'Szefowie' : esc(ROLE_N[f] || ROLA_1[f])}</button>`;
   const wszF = ['wszyscy', ...role], pol = Math.ceil(wszF.length / 2);                                              // dwa równe rzędy, do lewej
   const filtry = `<div class="filtry">${wszF.slice(0, pol).map(chipF).join('')}</div><div class="filtry">${wszF.slice(pol).map(chipF).join('')}</div>`;
   const filtryM = [['F', 'Fabryka'], ['R', 'Restauracja']].map(([v, n]) => `<button data-a="zMiejsce" data-v="${v}" aria-pressed="${miejsce === v}">${n}</button>`).join('');
   const rows = [];
   const grupyZ = filtr === 'wszyscy'
-    ? ROLE_K.filter(x => ludzie.some(p => p.rola === x)).map(x => [x, ludzie.filter(p => p.rola === x && wMiejscu(p))])   // każdy raz — w grupie roli pełnionej najczęściej
-    : [[filtr, ludzie.filter(p => (p.role || []).includes(filtr) && wMiejscu(p))]];                                     // wybrana rola — wszyscy, którzy ją mają
+    ? ROLE_K.filter(x => ludzie.some(p => glownaRoli(p) === x)).map(x => [x, ludzie.filter(p => glownaRoli(p) === x && wMiejscu(p))])   // każdy raz — w grupie roli głównej
+    : [[filtr, ludzie.filter(p => maRoleFiltru(p, filtr) && wMiejscu(p))]];                                                // wybrana rola — wszyscy, którzy ją mają
   grupyZ.forEach(([rola, lista]) => {
     if (!lista.length) return;
     const mem = lista.sort((a, b) => a.sur.localeCompare(b.sur, 'pl'));
@@ -2802,7 +2809,7 @@ function renderZaloga() {
       const sal = saldoOsoby(p.id), zo = zaliczkiOtwarte(p.id);
       rows.push(`<tr data-os="${p.id}" data-szukaj="${esc((p.sur + ' ' + p.im + ' ' + loginOf(p)).toLowerCase())}">
         <td class="os l"><button data-a="karta" data-id="${p.id}" style="text-align:left"><b>${esc(p.im)}</b> ${esc(p.sur)}</button><span class="not-slot">${ikonaNotatki(p.id)}</span>${!p.akt && p.rola !== 'Zarząd' ? ' <span class="mini-chip">wraca</span>' : ''}</td>
-        <td class="l">${(p.role || []).map(x => `<span class="mini-chip${ROLE_DOD.includes(x) ? ' sm' : ''}">${esc(ROLA_1[x] || x)}</span>`).join('')}</td>
+        <td class="l">${roleWgGlownej(p).map(x => `<span class="mini-chip${ROLE_DOD.includes(x) ? ' sm' : ''}${x === glownaRoli(p) ? ' gl' : ''}">${esc(ROLA_1[x] || x)}</span>`).join('')}</td>
         <td class="l">${lk.F ? '<span class="mini-chip F">F</span>' : ''}${lk.R ? '<span class="mini-chip R">R</span>' : ''}${z.lok ? ' <span class="mala">ręcznie</span>' : ''}</td>
         <td class="mono">${n0(dnN)}${dnN !== p.dn ? ` <span class="mala">(było ${n0(p.dn)})</span>` : ''}<br><span class="mala">${esc(opisStawki(stN))}${inne ? ` · +${inne} ${odm(inne, 'inna stawka', 'inne stawki', 'innych stawek')}` : ''}</span></td>
         <td class="mono ${zo ? '' : 'zero'}">${zo ? n0(zo) : '—'}</td>
@@ -2822,13 +2829,14 @@ function renderZaloga() {
         <div class="kafel ${doOdn ? 'alarm' : ''}" data-tip="Terminy|Sanepid, BHP i prawo pobytu: do odnowienia w 30 dni albo po terminie|bez dat: brak daty Sanepidu albo BHP"><span class="etykieta">Terminy</span><span class="w">${doOdn}</span><span class="p">do odnowienia w 30 dni · ${bezDat} bez dat</span></div>
       </div>
     </section>
+    ${panelSekcji()}
     ${panelNowych()}
     <section class="karta">
       <div class="narz zalN"><div class="role2" role="group" aria-label="Filtr ról">${filtry}</div><div class="mseg" role="group" aria-label="Miejsce pracy">${filtryM}</div>
         <label class="ukryte" for="szukaj">Szukaj osoby</label><input type="search" class="szukaj" id="szukaj" placeholder="Szukaj osoby lub loginu" autocomplete="off"></div>
       <div class="przew" style="max-height:min(76vh,1100px)"><table class="tab zal">
         <thead><tr><th class="os l">Osoba</th><th class="l">Role</th><th class="l">Miejsca</th><th>Dniówka od 1.12</th><th>Zaliczki</th><th>Pożyczka</th><th class="l">Prośby</th><th class="l">Terminy</th></tr></thead>
-        <tbody>${rows.join('') || `<tr><td class="l" colspan="8"><span class="zero">${filtr !== 'wszyscy' && !ludzie.some(p => (p.role || []).includes(filtr)) ? `Nikt nie ma jeszcze roli ${esc(ROLA_1[filtr] || filtr)} — nadasz ją na karcie osoby, w sekcji Role.` : 'Nikt nie pasuje do wybranych filtrów.'}</span></td></tr>`}</tbody>
+        <tbody>${rows.join('') || `<tr><td class="l" colspan="8"><span class="zero">${filtr !== 'wszyscy' && !ludzie.some(p => maRoleFiltru(p, filtr)) ? `Nikt nie ma jeszcze roli ${esc(filtr === 'Szef' ? 'szefa' : ROLA_1[filtr] || filtr)} — nadasz ją na karcie osoby, w sekcji Role.` : 'Nikt nie pasuje do wybranych filtrów.'}</span></td></tr>`}</tbody>
       </table></div>
     </section>`;
 }
@@ -4001,8 +4009,8 @@ const MIES_PLAN = '2026-12';                                         // miesiąc
 const MIES_DEKL = '2027-01';                                         // 1.4.5: deklaracje pracowników na styczeń (Harmonogram HR zostaje na grudniu)
 Object.assign(TXT.pl, { nav_gru: 'Grafik', gr_mies: 'Grudzień 2026', gr_nie: 'Grafik na grudzień jest w arkuszu. Swoje dni sprawdzisz u Anety.', pref_tyt: 'Moje preferencje na styczeń', termin: 'Termin: do 15 grudnia', maxdni: 'Najwięcej dni w styczniu', ok_pref: 'Wysłane! Twoje preferencje trafią do układania grafiku na styczeń.' });
 Object.assign(TXT.ua, { nav_gru: 'Графік', gr_mies: 'Грудень 2026', gr_nie: 'Графік на грудень ведемо в таблиці. Про свої дні запитай Анету.', pref_tyt: 'Мої побажання на січень', termin: 'Термін: до 15 грудня', maxdni: 'Максимум днів у січні', ok_pref: 'Надіслано! Твої побажання врахують під час складання графіка на січень.' });
-const KLUCZE_DOK = ['fair', 'limitMode', 'maxStreak', 'maxMonth', 'smDzien', 'tryby', 'decl', 'include', 'seed', 'wersja', 'publ', 'zal', 'pozyczki', 'zaliczki', 'plany', 'obKor', 'wyp'];
-const DOMYSLNE_DOK = { fair: 'dni', limitMode: 'historia', maxStreak: 6, maxMonth: 22, smDzien: 1, tryby: {}, decl: {}, include: {}, seed: 7, wersja: 1, publ: null, zal: {}, pozyczki: [], zaliczki: [], obKor: {}, wyp: {} };
+const KLUCZE_DOK = ['fair', 'limitMode', 'maxStreak', 'maxMonth', 'smDzien', 'tryby', 'decl', 'include', 'seed', 'wersja', 'publ', 'zal', 'pozyczki', 'zaliczki', 'plany', 'obKor', 'wyp', 'sekcje', 'rozl'];
+const DOMYSLNE_DOK = { fair: 'dni', limitMode: 'historia', maxStreak: 6, maxMonth: 22, smDzien: 1, tryby: {}, decl: {}, include: {}, seed: 7, wersja: 1, publ: null, zal: {}, pozyczki: [], zaliczki: [], obKor: {}, wyp: {}, sekcje: {}, rozl: null };
 let JA = null, OB = {}, NIEZNANI = [], NOWI = [], DO_LIS = '', DO_Z = 0, DO_SPRZ = '', PLANY_SERWER = null, ODSW = null, ZAPISANO = null;
 const SYNC = { w: {}, js: {}, pref: null, czeka: null, kolejka: Promise.resolve(), blad: false };
 
@@ -4638,7 +4646,7 @@ function panelNowych() {
     return `<div class="nowy" data-nowy="${esc(n.osoba)}">
       <span class="kto"><b>${esc(n.imie || '')}</b> ${esc(n.nazwisko || '')}${n.login ? `<span class="mala"> · ${esc(n.login)}</span>` : ''}</span>
       <label class="ukryte" for="${id}">Rola: ${esc((n.imie || '') + ' ' + (n.nazwisko || ''))}</label>
-      <select id="${id}" data-nw-rola="${esc(n.osoba)}"><option value="">Rola…</option><optgroup label="Na zmianie">${ROLE_ZM.map(r => opcja(s, r)).join('')}</optgroup><optgroup label="Biuro">${ROLE_BIURO.map(r => opcja(s, r)).join('')}</optgroup></select>
+      <select id="${id}" data-nw-rola="${esc(n.osoba)}"><option value="">Rola…</option><optgroup label="Na zmianie">${ROLE_ZM.filter(r => r !== 'Szef').map(r => opcja(s, r)).join('')}</optgroup><optgroup label="Biuro">${ROLE_BIURO.map(r => opcja(s, r)).join('')}</optgroup></select>
       <div class="chipy" role="group" aria-label="Miejsce pracy">${[['F', 'Fabryka'], ['R', 'Restauracja']].map(([v, t]) => `<button data-a="nwLok" data-o="${esc(n.osoba)}" data-v="${v}" aria-pressed="${!!s[v]}">${t}</button>`).join('')}</div>
       <button class="btn tak" data-a="nwDodaj" data-o="${esc(n.osoba)}">Dodaj do Załogi</button></div>`;
   };
@@ -4672,6 +4680,91 @@ Object.assign(A, {
   nwDodaj: el => { dodajDoZalogi(el.dataset.o, el); },
 });
 document.addEventListener('change', e => { const o = e.target && e.target.dataset && e.target.dataset.nwRola; if (o) nowyStan(o).rola = e.target.value; });
+
+/* ───────── 1.5 · etap 1: szefowie sekcji, rola główna, sekcje i osoby prowadzące ─────────
+   „Szef” (Kierownik Zmiany) zostaje do 31.12 — raporty dnia i grudzień liczą go po staremu; od stycznia szefowie sekcji. */
+const SZEF_ROLE = ['Szef Kucharz', 'Szef Pomoc', 'Szef Zmywak', 'Szef Kelner', 'Szef Helpdesk'];
+const SEKCJE = [
+  { k: 'kucharze', n: 'Kucharze', role: ['Szef Kucharz', 'Kucharz'], szef: 'Szef Kucharz' },
+  { k: 'pomoc', n: 'Pomoc', role: ['Szef Pomoc', 'Pomoc'], szef: 'Szef Pomoc' },
+  { k: 'helpdesk', n: 'Helpdesk', role: ['Szef Helpdesk', 'Obsługa', 'Pakowanie', 'Social Media'], szef: 'Szef Helpdesk' },
+  { k: 'kelnerzy', n: 'Kelnerzy', role: ['Szef Kelner', 'Kelner'], szef: 'Szef Kelner' },
+  { k: 'zmywak', n: 'Zmywak', role: ['Szef Zmywak', 'Zmywak'], szef: 'Szef Zmywak' },
+  { k: 'magazyn', n: 'Magazyn', role: ['Magazyn'], szef: null },
+  { k: 'dyspozytorzy', n: 'Dyspozytorzy', role: ['Dyspozytor'], szef: null }
+];
+const sekcjaRoli = r => SEKCJE.find(s => s.role.includes(r)) || null;
+Object.assign(ROLA_1, { 'Szef Kucharz': 'Szef Kucharz', 'Szef Pomoc': 'Szef Pomoc', 'Szef Zmywak': 'Szef Zmywak', 'Szef Kelner': 'Szef Kelner', 'Szef Helpdesk': 'Szef Helpdesk' });
+Object.assign(ROLE_N, { 'Szef Kucharz': 'Szef Kucharz', 'Szef Pomoc': 'Szef Pomoc', 'Szef Zmywak': 'Szef Zmywak', 'Szef Kelner': 'Szef Kelner', 'Szef Helpdesk': 'Szef Helpdesk' });
+Object.assign(ROLA_UA, { 'Szef Kucharz': 'Шеф-кухар', 'Szef Pomoc': 'Шеф помічників кухаря', 'Szef Zmywak': 'Шеф мийників', 'Szef Kelner': 'Шеф офіціантів', 'Szef Helpdesk': 'Шеф хелпдеску' });
+const maRoleFiltru = (p, f) => (p.role || []).some(r => r === f || (f === 'Szef' && SZEF_ROLE.includes(r)));
+function najczestszaRola(p, kand) {                           // jak rola grupy: ostatnie 60 dni z raportów dnia i poprawek HR, tylko wśród kand
+  if (kand.length < 2) return kand[0] || null;
+  const od = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), dz = {}, ile = {};
+  const ob = OB[p.id] || {}, kor = (S.obKor || {})[p.id] || {};
+  Object.keys(ob).forEach(iso => { dz[iso] = ob[iso].rola; });
+  Object.keys(kor).forEach(iso => { dz[iso] = kor[iso] && kor[iso].lok ? kor[iso].rola : null; });
+  Object.keys(dz).forEach(iso => { const r = dz[iso]; if (iso >= od && kand.includes(r)) ile[r] = (ile[r] || 0) + 1; });
+  const max = Math.max(0, ...Object.values(ile));
+  return max ? kand.find(r => ile[r] === max) : kand[0];
+}
+function glownaRoli(p) {                                      // rola główna: wybrana przez HR, inaczej ustalona sama (bez Kierownika Zmiany)
+  if (!p) return null;
+  const z = S.zal[p.id] || {}, zm = (p.role || []).filter(r => ROLE_ZM.includes(r) && r !== 'Szef');
+  if (z.glowna && zm.includes(z.glowna)) return z.glowna;
+  if (!zm.length) return p.rola || null;                      // biuro albo tylko Kierownik Zmiany: bez sekcji
+  if (zm.includes(p.rola)) return p.rola;
+  const baza = zm.filter(r => !SZEF_ROLE.includes(r));
+  return najczestszaRola(p, baza.length ? baza : zm);
+}
+const roleWgGlownej = p => { const g = glownaRoli(p), r = p.role || []; return r.includes(g) ? [g, ...r.filter(x => x !== g)] : r; };
+function wierszGlownej(id) {
+  const p = P[id], z = zalR(id), opcje = (p.role || []).filter(r => ROLE_ZM.includes(r) && r !== 'Szef');
+  if (!opcje.length) return '';
+  const g = glownaRoli(p), s = sekcjaRoli(g), opis = [s ? `sekcja ${s.n}` : '', z.glowna ? '' : 'ustalona sama — wybierz, żeby potwierdzić'].filter(Boolean).join(' · ');
+  const pole = mozeZapisDok()
+    ? opcje.map(r => `<button data-a="zGlowna" data-id="${esc(id)}" data-r="${esc(r)}" aria-pressed="${r === g}">${esc(ROLA_1[r] || r)}</button>`).join('')
+    : `<span class="mini-chip gl">${esc(ROLA_1[g] || g)}</span>`;
+  return `<div class="rg"><span class="rg-n" title="Wyznacza sekcję domową: tam osoba jest na liście i tam grafik planuje ją najpierw">Rola główna</span><div class="chipy gl-w" role="group" aria-label="Rola główna">${pole}<span class="mala">${esc(opis)}</span></div></div>`;
+}
+function panelSekcji() {
+  if (!JA || !['hr', 'arch', 'zarzad'].includes(JA.rola)) return '';
+  const ed = mozeZapisDok(), sk = S.sekcje || {};
+  const ludzie = Object.values(P).filter(p => p.akt !== false).sort((a, b) => (a.sur + a.im).localeCompare(b.sur + b.im, 'pl'));
+  const wiersz = s => {
+    const kto = (sk[s.k] || []).filter(kl => P[kl]);
+    const chipy = kto.map(kl => `<span class="sek-os">${esc(pelne(P[kl]))}${ed ? `<button class="ikbtn" data-a="sekUsun" data-s="${s.k}" data-kl="${esc(kl)}" aria-label="Usuń: ${esc(pelne(P[kl]))}">${ik.x}</button>` : ''}</span>`).join('');
+    const dod = `<label class="ukryte" for="sek-${s.k}">Dodaj osobę prowadzącą: ${esc(s.n)}</label><select class="sel" id="sek-${s.k}" data-sek-dodaj="${s.k}"><option value="">Dodaj osobę…</option>${ludzie.filter(p => !kto.includes(p.id)).map(p => `<option value="${esc(p.id)}">${esc(pelne(p))}</option>`).join('')}</select>`;
+    return `<tr><td class="l"><b>${esc(s.n)}</b></td><td class="l mala">${esc(s.role.map(r => ROLA_1[r] || r).join(', '))}</td><td class="l"><div class="sek-kto">${chipy || '<span class="zero">—</span>'}</div></td>${ed ? `<td class="l">${dod}</td>` : ''}</tr>`;
+  };
+  return `<section class="karta"><span class="etykieta">Sekcje</span><h2 style="margin-top:4px">Osoby prowadzące grafik</h2><p class="opis">Każda sekcja ma swój grafik z podziałem na Fabrykę i Restaurację. Osoba prowadząca potrzebuje w managerze roli HR Grafik albo Zarząd.</p>
+    <div class="przew"><table class="tab sek"><thead><tr><th class="l">Sekcja</th><th class="l">Role</th><th class="l">Prowadzi</th>${ed ? '<th class="l">Dodaj</th>' : ''}</tr></thead><tbody>${SEKCJE.map(wiersz).join('')}</tbody></table></div></section>`;
+}
+Object.assign(A, {
+  zGlowna: el => {
+    if (!mozeZapisDok()) return;
+    const id = el.dataset.id, r = el.dataset.r, s = sekcjaRoli(r);
+    zal(id).glowna = r;
+    zapisz(); render(); kartaZalogi(id);
+    toast('ok', `${esc(P[id].im)}: rola główna <b>${esc(ROLA_1[r] || r)}</b>${s ? ` — sekcja ${esc(s.n)}` : ''}.`);
+  },
+  sekUsun: el => {
+    if (!mozeZapisDok()) return;
+    const s = el.dataset.s, kl = el.dataset.kl, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
+    sk[s] = (sk[s] || []).filter(x => x !== kl); if (!sk[s].length) delete sk[s];
+    zapisz(); render(); toast('czyta', `${esc(P[kl] ? pelne(P[kl]) : kl)} nie prowadzi już sekcji ${esc(sek ? sek.n : s)}.`);
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (!el || !el.dataset) return;
+  if (el.dataset.sekDodaj && el.value) {
+    if (!mozeZapisDok() || !P[el.value]) return;
+    const s = el.dataset.sekDodaj, kl = el.value, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
+    sk[s] = [...new Set([...(sk[s] || []), kl])];
+    zapisz(); render(); toast('ok', `${esc(pelne(P[kl]))} prowadzi sekcję <b>${esc(sek ? sek.n : s)}</b>.`);
+    return;
+  }
+});
 
 (function () {
   const m = LS.get('motyw', null); if (m) document.documentElement.setAttribute('data-theme', m);
