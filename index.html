@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.4.4 · 2026-11-12">
+<meta name="team-wersja" content="1.4.5 · 2026-11-26">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -2066,7 +2066,7 @@ function zakresDniGr(dni) {
 }
 function stanPubl() {
   const d = roznicaPubl();
-  if (!S.publ) return { pill: '<span class="pill czeka">Projekt</span>', btn: `<button class="btn" data-a="publikuj">${ik.wyslij} Opublikuj grafik</button>`, nota: 'Załoga jeszcze go nie widzi.' };
+  if (!S.publ) return { pill: '<span class="pill czeka">Projekt</span>', btn: '', nota: 'Grudzień prowadzimy w arkuszu — publikacja w aplikacji od stycznia.' };
   const o = czasZ(new Date(S.publ.kiedy));
   if (d) return { pill: '<span class="pill czeka">Zmiany po publikacji</span>', btn: `<button class="btn" data-a="publikuj">${ik.wyslij} Opublikuj zmiany</button>`, nota: `Opublikowany o ${o} · od tego czasu ${d} ${odm(d, 'zmiana', 'zmiany', 'zmian')}.` };
   return { pill: `<span class="pill tak">${ik.ok} Opublikowany ${o}</span>`, btn: mozeHR() ? `<button class="btn" data-a="drukGrafik" data-test="druk-grafik">${IK_DRUK}<span>Wydrukuj opublikowany</span></button>` : `<button class="btn" disabled>${ik.ok} Opublikowany</button>`, nota: `Wariant ${S.publ.wersja} · każdy widzi swój grudzień.` };
@@ -2434,7 +2434,7 @@ function roznicaPubl() {
 function blokPublikacji() {
   const d = roznicaPubl();
   let btn = '', stan;
-  if (!S.publ) { stan = 'Projekt — załoga jeszcze go nie widzi.'; btn = `<button class="btn" data-a="publikuj">${ik.wyslij} Opublikuj grafik dla załogi</button>`; }
+  if (!S.publ) { stan = 'Projekt — grudzień prowadzimy w arkuszu, publikacja w aplikacji od stycznia.'; }
   else if (d) { stan = `Opublikowany o ${czasZ(new Date(S.publ.kiedy))} (wariant ${S.publ.wersja}). Od tego czasu zmieniło się ${d} ${odm(d, 'pole', 'pola', 'pól')}.`; btn = `<button class="btn" data-a="publikuj">${ik.wyslij} Opublikuj zmiany</button>`; }
   else stan = `Opublikowany o ${czasZ(new Date(S.publ.kiedy))} (wariant ${S.publ.wersja}) — każdy widzi swój grudzień.`;
   return `<div class="publ">${btn}<span class="status-w">${S.publ ? `<span class="pill tak">${ik.ok} opublikowany</span>` : '<span class="pill czeka">projekt</span>'}${esc(stan)}</span></div>`;
@@ -3116,10 +3116,10 @@ Object.assign(TXT.pl, { limit: 'Limit', miejsce: 'Miejsce pracy', zm_niewysl: 'N
 Object.assign(TXT.ua, { limit: 'Ліміт', miejsce: 'Місце роботи', zm_niewysl: 'Є ненадіслані зміни', projekt: 'Проєкт', gr_nie: 'Спочатку збираємо побажання. Коли Анета опублікує графік, тут з’являться твої дні.' });
 function renderPGrudzien() {
   const id = S.konto.id, p = P[id];
-  const zn = n => `${n} ${esc(t('miesD')[11])}`;
+  const zn = n => `${n} ${esc(t('miesD')[0])}`;
   const kL = (kl, z) => `<span class="k ${kl}" style="width:20px;height:17px;font-size:10px">${z}</span>`;
   const pub = S.publ && S.publ.plany[id];
-  const stanG = S.publ ? `<span class="pill tak">${ik.ok} ${esc(t('gr_tak'))} ${czasZ(new Date(S.publ.kiedy))}</span>` : `<span class="pill czeka">${esc(t('projekt'))}</span>`;
+  const stanG = S.publ ? `<span class="pill tak">${ik.ok} ${esc(t('gr_tak'))} ${czasZ(new Date(S.publ.kiedy))}</span>` : '';
   let grafik = '';
   if (S.publ && pub) {
     const plan = pub.split('').map(c => (c === '.' ? '' : c));
@@ -3142,8 +3142,8 @@ function renderPGrudzien() {
     : zmienione ? `<span class="pill czeka">${esc(t('zm_niewysl'))}</span>`
     : `<span class="pill tak">${ik.ok} ${esc(t('wyslane'))} ${czasZ(new Date(e.kiedy))}</span>`;
   const el = Generator.eligibility(DATA, p, zalR(id).lok), obie = el.F != null && el.R != null;
-  const kal = siatkaMies(2026, 12, 31, d => {
-    const dd = DATA.dec[d - 1], zam = trybDnia(dd) === 'closed';
+  const kal = siatkaMies(2027, 1, 31, d => {
+    const zam = false;                                       // styczeń: dni zamknięte ustali prowadzący sekcję w zapotrzebowaniu
     const st = rob.off.includes(d) ? 'off' : rob.want.includes(d) ? 'want' : '';
     return `<button class="mk-d ${zam ? 'zam' : st}" data-a="pDzien" data-d="${d}" ${zam ? 'disabled' : ''} aria-label="${zn(d)}${zam ? ', ' + esc(t('zamk')) : st === 'off' ? ', ' + esc(t('nie_moge')) : st === 'want' ? ', ' + esc(t('chce')) : ''}"><span class="n">${d}</span><span class="zn">${zam ? '' : st === 'off' ? '✕' : st === 'want' ? '✓' : ''}</span></button>`;
   });
@@ -3151,10 +3151,10 @@ function renderPGrudzien() {
     ? `<div class="pole c3 p6"><span class="etykieta">${esc(t('gdzie'))}</span><div class="seg" role="group" aria-label="${esc(t('gdzie'))}">${[['F', t('fab')], ['R', t('res')], ['', t('obojetnie')]].map(([v, n]) => `<button data-a="pLoc" data-v="${v}" aria-pressed="${(rob.loc || '') === v}">${esc(n)}</button>`).join('')}</div></div>`
     : `<div class="pole c3 p6"><span class="etykieta">${esc(t('miejsce'))}</span><div class="ro-box">${esc(el.F != null ? t('fab') : t('res'))}</div></div>`;
   $('#tresc').innerHTML = `
-    <section class="karta"><div class="karta-gl${grafik ? '' : ' sam'}"><div><span class="etykieta">${esc(t('nav_gru'))} 2026</span><h2 style="font-size:34px;margin-top:4px">${esc(t('gr_tyt'))}</h2>${opisG ? `<p class="opis">${esc(opisG)}</p>` : ''}</div>${stanG}</div>${grafik}</section>
+    <section class="karta"><div class="karta-gl${grafik ? '' : ' sam'}"><div><span class="etykieta">${esc(t('gr_mies'))}</span><h2 style="font-size:34px;margin-top:4px">${esc(t('gr_tyt'))}</h2>${opisG ? `<p class="opis">${esc(opisG)}</p>` : ''}</div>${stanG}</div>${grafik}</section>
     <section class="karta"><div class="karta-gl"><div><span class="etykieta">${esc(t('termin'))}</span><h2 style="margin-top:4px">${esc(t('pref_tyt'))}</h2><p class="opis">${esc(t('pref_inst'))}</p></div>${stanP}</div>
       ${kal}
-      <div class="leg-p"><span><i style="border:1.5px dashed var(--zaduzo);background:var(--zaduzoTlo)"></i>✕ ${esc(t('nie_moge'))}</span><span><i style="border:1.5px solid var(--wolne);background:color-mix(in srgb,var(--wolne) 12%,var(--pow2))"></i>✓ ${esc(t('chce'))}</span><span><i style="background:repeating-linear-gradient(135deg,var(--pow3) 0 4px,var(--ramka2) 4px 6px)"></i>${esc(t('zamk'))}</span></div>
+      <div class="leg-p"><span><i style="border:1.5px dashed var(--zaduzo);background:var(--zaduzoTlo)"></i>✕ ${esc(t('nie_moge'))}</span><span><i style="border:1.5px solid var(--wolne);background:color-mix(in srgb,var(--wolne) 12%,var(--pow2))"></i>✓ ${esc(t('chce'))}</span></div>
       <div class="fg" style="margin-top:16px">
         <div class="pole c3 p6"><span class="etykieta">${esc(t('maxdni'))}</span><div class="krok krok-w"><button data-a="pMax" data-v="-1" aria-label="−">−</button><b>${rob.max == null ? esc(t('bezogr')) : rob.max}</b><button data-a="pMax" data-v="1" aria-label="+">+</button></div></div>
         ${gdzie}
@@ -3998,6 +3998,9 @@ const URL_BAZY = 'https://srmiealxhcbjornmnboe.supabase.co';
 const KLUCZ_API = 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz';   // klucz publiczny — dostęp sprawdzają funkcje bazy (role z managera)
 const KL = { sesja: 'team-sesja', login: 'team-login', osoby: 'team-osoby' };
 const MIES_PLAN = '2026-12';                                         // miesiąc grafiku, którego dotyczą preferencje
+const MIES_DEKL = '2027-01';                                         // 1.4.5: deklaracje pracowników na styczeń (Harmonogram HR zostaje na grudniu)
+Object.assign(TXT.pl, { nav_gru: 'Grafik', gr_mies: 'Grudzień 2026', gr_nie: 'Grafik na grudzień jest w arkuszu. Swoje dni sprawdzisz u Anety.', pref_tyt: 'Moje preferencje na styczeń', termin: 'Termin: do 15 grudnia', maxdni: 'Najwięcej dni w styczniu', ok_pref: 'Wysłane! Twoje preferencje trafią do układania grafiku na styczeń.' });
+Object.assign(TXT.ua, { nav_gru: 'Графік', gr_mies: 'Грудень 2026', gr_nie: 'Графік на грудень ведемо в таблиці. Про свої дні запитай Анету.', pref_tyt: 'Мої побажання на січень', termin: 'Термін: до 15 грудня', maxdni: 'Максимум днів у січні', ok_pref: 'Надіслано! Твої побажання врахують під час складання графіка на січень.' });
 const KLUCZE_DOK = ['fair', 'limitMode', 'maxStreak', 'maxMonth', 'smDzien', 'tryby', 'decl', 'include', 'seed', 'wersja', 'publ', 'zal', 'pozyczki', 'zaliczki', 'plany', 'obKor', 'wyp'];
 const DOMYSLNE_DOK = { fair: 'dni', limitMode: 'historia', maxStreak: 6, maxMonth: 22, smDzien: 1, tryby: {}, decl: {}, include: {}, seed: 7, wersja: 1, publ: null, zal: {}, pozyczki: [], zaliczki: [], obKor: {}, wyp: {} };
 let JA = null, OB = {}, NIEZNANI = [], NOWI = [], DO_LIS = '', DO_Z = 0, DO_SPRZ = '', PLANY_SERWER = null, ODSW = null, ZAPISANO = null;
@@ -4143,7 +4146,7 @@ async function zapiszDok() {
 async function zapiszPref() {
   const e = S.pref[JA.klucz]; if (!e || !e.robocze) return;
   const js = kan(e.robocze); if (js === SYNC.pref) return;
-  await baza.rpc('team_pref_zapisz', { p_miesiac: MIES_PLAN, p_robocze: e.robocze, p_wyslij: false });
+  await baza.rpc('team_pref_zapisz', { p_miesiac: MIES_DEKL, p_robocze: e.robocze, p_wyslij: false });
   SYNC.pref = js; zapisOk();
 }
 function zapisOk() { ZAPISANO = new Date(); if (SYNC.blad) { SYNC.blad = false; toast('ok', 'Połączenie wróciło — wszystko zapisane.'); } stopka(); }
@@ -4431,7 +4434,7 @@ function zaladuj(d, zachowaj) {
   S.wnioski = (d.wnioski || []).map(w => Object.assign({ od: null, do: null, kwota: null, raty: null, tekst: '', odp: '' }, w));
   S.pref = {};
   Object.keys(d.pref || {}).forEach(kk => {
-    const [m, kl] = kk.split('|'), v = d.pref[kk] || {}; if (m !== MIES_PLAN) return;
+    const [m, kl] = kk.split('|'), v = d.pref[kk] || {}; if (m !== (JA.rola === 'prac' ? MIES_DEKL : MIES_PLAN)) return;   // pracownik: deklaracje na styczeń; HR: grudzień
     S.pref[kl] = { kiedy: v.kiedy || null }; if (v.robocze) S.pref[kl].robocze = v.robocze; if (v.wyslane) S.pref[kl].wyslane = v.wyslane;
   });
   SYNC.pref = JA.klucz && S.pref[JA.klucz] && S.pref[JA.klucz].robocze ? kan(S.pref[JA.klucz].robocze) : null;
@@ -4464,7 +4467,7 @@ async function wyslijWniosek(wn) {
 }
 async function wyslijPref(id, r) {
   try {
-    const odp = await wKolejce(() => baza.rpc('team_pref_zapisz', { p_miesiac: MIES_PLAN, p_robocze: r, p_wyslij: true }));
+    const odp = await wKolejce(() => baza.rpc('team_pref_zapisz', { p_miesiac: MIES_DEKL, p_robocze: r, p_wyslij: true }));
     S.pref[id].wyslane = odp.wyslane; S.pref[id].kiedy = odp.kiedy; SYNC.pref = kan(odp.robocze);
     uruchom(); render(); toast('ok', esc(t('ok_pref')));
   } catch (e) {

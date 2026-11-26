@@ -16,3 +16,10 @@ w ZDZISŁAWIE). Liczby jak w Koszty (`kosztMies`), ale wszystkie dni miesiąca: 
 w złotych — same sumy, bez osób. Zapis tylko po zmianie; błąd (np. brak funkcji w bazie) nie przeszkadza w pracy.
 w.dysza.app liczy z tego linię „Załoga” (dniówki + dodatki + bonusy, jak „Zarobione”). Kod: `kosztMiesWynik`,
 `publikujKosztyZalogi`, wywołanie w `zaladuj` po `przeliczListopad`.
+
+## 1.4.5 · 26.11.2026 — grudzień w arkuszu, deklaracje na styczeń
+
+Grudzień zespół układa w arkuszu: publikacja grudnia w Harmonogramie jest wyłączona (nota zamiast przycisku), a pracownik
+w zakładce „Grafik” widzi informację o arkuszu. Pod nią formularz deklaracji na styczeń 2027 (`MIES_DEKL`, termin 15.12).
+Harmonogram HR zostaje na grudniu (`MIES_PLAN`). Bez zmian w bazie: `team_pref_zapisz` przyjmuje dowolny miesiąc,
+a `team_dane` oddaje deklaracje wszystkich miesięcy — strona wybiera właściwy.
