@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.5 · 2026-11-26">
+<meta name="team-wersja" content="1.5.1 · 2026-11-26">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -670,6 +670,8 @@ details.liczby summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .sek-os .ikbtn{width:28px;height:28px;min-width:28px;min-height:28px;border:0;background:transparent}
 .tab.sek select.sel{min-height:40px;height:40px;border-radius:10px;font-size:15px;min-width:200px;width:100%}
 .gl-w .mala{flex-basis:100%;margin-top:2px}
+.sek-os.uw{border-style:dashed}
+.sek-os .uw-t{color:var(--zaduzo);font-size:12.5px}
 .fg.terminy .stan-t{margin-top:0;align-self:end;min-height:44px;display:flex;align-items:center}
 @media (max-width:520px){.fg .c2{grid-column:span 3}.fg .p6{grid-column:span 6}}
 .rz{border:1px solid var(--ramka);border-radius:12px;padding:10px 12px;background:var(--pow2);display:flex;flex-direction:column;gap:4px;font-size:13.5px}
@@ -4455,6 +4457,7 @@ function zaladuj(d, zachowaj) {
   migrujZal();
   przeliczListopad();
   publikujKosztyZalogi();                                       // 1.4.4: koszt załogi do w.dysza.app (bez czekania)
+  wczytajProwadzacych();                                        // 1.5: osoby z dostępem do Zespołu — panel sekcji (bez czekania)
   if (typ === 'prac') declGen();
   else { const prev = PLANY_SERWER ? planyNaPrev(PLANY_SERWER) : null; uruchom(!prev, prev); }
   S.zmiany = new Set();
@@ -4727,17 +4730,29 @@ function wierszGlownej(id) {
     : `<span class="mini-chip gl">${esc(ROLA_1[g] || g)}</span>`;
   return `<div class="rg"><span class="rg-n" title="Wyznacza sekcję domową: tam osoba jest na liście i tam grafik planuje ją najpierw">Rola główna</span><div class="chipy gl-w" role="group" aria-label="Rola główna">${pole}<span class="mala">${esc(opis)}</span></div></div>`;
 }
+let PROWADZACY = null;                                       // osoby z dostępem do Zespołu (team_prowadzacy) — do panelu sekcji
+const MOZE_PROW = ['hr', 'hr_grafik', 'zarzad'];
+const osobaProw = o => (PROWADZACY || []).find(x => x.o === o) || null;
+const nazwaProw = o => { const x = osobaProw(o); return x ? `${x.sur || ''} ${x.im || ''}`.trim() : 'osoba spoza Zespołu'; };
+async function wczytajProwadzacych() {
+  if (!JA || !['hr', 'arch', 'zarzad'].includes(JA.rola)) return;
+  try { const r = await baza.rpc('team_prowadzacy'); PROWADZACY = Array.isArray(r) ? r : []; if (location.hash === '#zaloga') render(); }
+  catch (e) { PROWADZACY = PROWADZACY || []; if (window.console) console.warn('team_prowadzacy:', e && e.message ? e.message : e); }
+}
 function panelSekcji() {
   if (!JA || !['hr', 'arch', 'zarzad'].includes(JA.rola)) return '';
-  const ed = mozeZapisDok(), sk = S.sekcje || {};
-  const ludzie = Object.values(P).filter(p => p.akt !== false).sort((a, b) => (a.sur + a.im).localeCompare(b.sur + b.im, 'pl'));
+  const ed = mozeZapisDok(), sk = S.sekcje || {}, gotowe = Array.isArray(PROWADZACY);
   const wiersz = s => {
-    const kto = (sk[s.k] || []).filter(kl => P[kl]);
-    const chipy = kto.map(kl => `<span class="sek-os">${esc(pelne(P[kl]))}${ed ? `<button class="ikbtn" data-a="sekUsun" data-s="${s.k}" data-kl="${esc(kl)}" aria-label="Usuń: ${esc(pelne(P[kl]))}">${ik.x}</button>` : ''}</span>`).join('');
-    const dod = `<label class="ukryte" for="sek-${s.k}">Dodaj osobę prowadzącą: ${esc(s.n)}</label><select class="sel" id="sek-${s.k}" data-sek-dodaj="${s.k}"><option value="">Dodaj osobę…</option>${ludzie.filter(p => !kto.includes(p.id)).map(p => `<option value="${esc(p.id)}">${esc(pelne(p))}</option>`).join('')}</select>`;
+    const kto = sk[s.k] || [];
+    const chipy = kto.map(o => {
+      const x = osobaProw(o), bez = gotowe && (!x || !MOZE_PROW.includes(x.dost));
+      return `<span class="sek-os${bez ? ' uw' : ''}">${esc(gotowe ? nazwaProw(o) : '…')}${bez ? `<span class="uw-t">${x ? ' · nadaj w managerze rolę HR Grafik' : ' · bez dostępu do Zespołu'}</span>` : ''}${ed ? `<button class="ikbtn" data-a="sekUsun" data-s="${s.k}" data-o="${esc(o)}" aria-label="Usuń: ${esc(gotowe ? nazwaProw(o) : o)}">${ik.x}</button>` : ''}</span>`;
+    }).join('');
+    const kand = (PROWADZACY || []).filter(x => MOZE_PROW.includes(x.dost) && !kto.includes(x.o));
+    const dod = `<label class="ukryte" for="sek-${s.k}">Dodaj osobę prowadzącą: ${esc(s.n)}</label><select class="sel" id="sek-${s.k}" data-sek-dodaj="${s.k}" ${gotowe ? '' : 'disabled'}><option value="">${gotowe ? 'Dodaj osobę…' : 'Wczytuję…'}</option>${kand.map(x => `<option value="${esc(x.o)}">${esc(nazwaProw(x.o))}</option>`).join('')}</select>`;
     return `<tr><td class="l"><b>${esc(s.n)}</b></td><td class="l mala">${esc(s.role.map(r => ROLA_1[r] || r).join(', '))}</td><td class="l"><div class="sek-kto">${chipy || '<span class="zero">—</span>'}</div></td>${ed ? `<td class="l">${dod}</td>` : ''}</tr>`;
   };
-  return `<section class="karta"><span class="etykieta">Sekcje</span><h2 style="margin-top:4px">Osoby prowadzące grafik</h2><p class="opis">Każda sekcja ma swój grafik z podziałem na Fabrykę i Restaurację. Osoba prowadząca potrzebuje w managerze roli HR Grafik albo Zarząd.</p>
+  return `<section class="karta"><span class="etykieta">Sekcje</span><h2 style="margin-top:4px">Osoby prowadzące grafik</h2><p class="opis">Każda sekcja ma swój grafik z podziałem na Fabrykę i Restaurację. Osoba prowadząca potrzebuje w managerze roli HR Grafik, HR Manager albo Zarząd.</p>
     <div class="przew"><table class="tab sek"><thead><tr><th class="l">Sekcja</th><th class="l">Role</th><th class="l">Prowadzi</th>${ed ? '<th class="l">Dodaj</th>' : ''}</tr></thead><tbody>${SEKCJE.map(wiersz).join('')}</tbody></table></div></section>`;
 }
 Object.assign(A, {
@@ -4750,18 +4765,18 @@ Object.assign(A, {
   },
   sekUsun: el => {
     if (!mozeZapisDok()) return;
-    const s = el.dataset.s, kl = el.dataset.kl, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
-    sk[s] = (sk[s] || []).filter(x => x !== kl); if (!sk[s].length) delete sk[s];
-    zapisz(); render(); toast('czyta', `${esc(P[kl] ? pelne(P[kl]) : kl)} nie prowadzi już sekcji ${esc(sek ? sek.n : s)}.`);
+    const s = el.dataset.s, o = el.dataset.o, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
+    sk[s] = (sk[s] || []).filter(x => x !== o); if (!sk[s].length) delete sk[s];
+    zapisz(); render(); toast('czyta', `${esc(nazwaProw(o))} nie prowadzi już sekcji ${esc(sek ? sek.n : s)}.`);
   }
 });
 document.addEventListener('change', e => {
   const el = e.target; if (!el || !el.dataset) return;
   if (el.dataset.sekDodaj && el.value) {
-    if (!mozeZapisDok() || !P[el.value]) return;
-    const s = el.dataset.sekDodaj, kl = el.value, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
-    sk[s] = [...new Set([...(sk[s] || []), kl])];
-    zapisz(); render(); toast('ok', `${esc(pelne(P[kl]))} prowadzi sekcję <b>${esc(sek ? sek.n : s)}</b>.`);
+    if (!mozeZapisDok() || !osobaProw(el.value)) return;
+    const s = el.dataset.sekDodaj, o = el.value, sk = S.sekcje || (S.sekcje = {}), sek = SEKCJE.find(x => x.k === s);
+    sk[s] = [...new Set([...(sk[s] || []), o])];
+    zapisz(); render(); toast('ok', `${esc(nazwaProw(o))} prowadzi sekcję <b>${esc(sek ? sek.n : s)}</b>.`);
     return;
   }
 });

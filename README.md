@@ -34,3 +34,9 @@ a `team_dane` oddaje deklaracje wszystkich miesięcy — strona wybiera właści
   osoby prowadzące w dokumencie stanu `sekcje` (HR i Architekt zmieniają, Zarząd ogląda).
 - Baza: rola `hr_grafik` w module Zespół (manager czyta ją z `role_modulow`), `_team_kto` zwraca `grafik`,
   `_team_stan_zapisz` przyjmuje klucze `sekcje` i `rozl`, `team_dodaj_osobe` zna role szefów.
+
+## 1.5.1 · 26.11.2026 — osoby prowadzące po identyfikatorze osoby
+
+Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — osoba prowadząca nie musi mieć karty w Załodze.
+Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
+Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
