@@ -40,3 +40,16 @@ a `team_dane` oddaje deklaracje wszystkich miesięcy — strona wybiera właści
 Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — osoba prowadząca nie musi mieć karty w Załodze.
 Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
 Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
+
+## 1.6 · 9.12.2026 — zamknięcie miesiąca w Wypłatach
+
+- HR Manager po wpisaniu wypłat zamyka miesiąc przyciskiem „Zamknij listopad” (Wypłaty, widoczny od 1. dnia następnego miesiąca,
+  z potwierdzeniem w aplikacji). Dokument stanu `rozl` = `{ mies, kiedy, kto, poprzedni }`; bez dokumentu miesiącem w toku jest listopad.
+- Miesiąc w toku (`MIES_ROZL`) czyta `ustawMiesRozl` — `MIESIACE` dostaje kolejne miesiące, ostatni „w toku”. `przeliczRozliczenia`
+  liczy listopad jak dotąd (plik Z + raporty dnia) i każdy następny miesiąc z raportów dnia; poprawki HR i kwoty z Wypłat — wszędzie.
+- Zamknięty miesiąc jest tylko do odczytu; ostatnio zamknięty HR może otworzyć ponownie (kwoty wpisane za następny miesiąc zostają).
+  Zaliczki, ich limit i raty pożyczek liczą się od miesiąca w toku. Teksty „listopad” w Wypłatach, Wnioskach i Załodze — z miesiąca w toku.
+- Koszty (Zarząd): sprzedaż do dnia liczy się od miesiąca sprzedaży (`dSprz`), nie od miesiąca rozliczeń.
+- Skrzynka HR i wiersz informacji w Harmonogramie pokazują preferencje na styczeń (`S.prefDekl`, termin 15.12); przypomnienie do skopiowania —
+  na styczeń. Harmonogram grudnia zostaje przy preferencjach na grudzień.
+- Baza: `team_dane` oddaje pracownikowi z `rozl` tylko `{ mies }` (migracja `team_16_dane_rozl`).

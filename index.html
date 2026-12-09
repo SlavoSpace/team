@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.5.1 · 2026-11-26">
+<meta name="team-wersja" content="1.6 · 2026-12-09">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -105,6 +105,7 @@ main{max-width:1440px;margin:0 auto;padding:22px max(20px,env(safe-area-inset-ri
 .karta-gl h2{font-family:var(--f-tyt);font-weight:400;letter-spacing:.05em;font-size:26px;line-height:1}
 .wyp-tyt{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:4px}
 .druk-p{display:flex;flex-wrap:wrap;gap:8px}
+.rozl-pkt{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
 .btn:disabled{opacity:.6;cursor:default}
 .karta-gl .opis{font-size:13.5px;color:var(--tekst2);max-width:70ch;margin-top:5px}
 .przyciski{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1562,6 +1563,13 @@ const WD2 = ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'];
 const WDL = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
 const MIES_D = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 const MIESIACE = [{ k: '2026-09', n: 'Wrzesień', y: 2026, m: 9, dni: 30 }, { k: '2026-10', n: 'Październik', y: 2026, m: 10, dni: 31 }, { k: '2026-11', n: 'Listopad', y: 2026, m: 11, dni: 30, wtoku: true }];
+/* 1.6: miesiące po listopadzie dopisuje ustawMiesRozl() — do miesiąca rozliczeń w toku (dokument „rozl”) */
+const MIES_N_PL = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+const MIES_N_UA = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+const MIES_MSC = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];
+function nastMies(k) { const y = +k.slice(0, 4), m = +k.slice(5, 7); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; }
+function dniMies(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate(); }
+const miesMsc = k => MIES_MSC[+k.slice(5, 7) - 1];
 const ROLE = ['Szef', 'Kucharz', 'Pomoc', 'Zmywak', 'Pakowanie', 'Kelner', 'Obsługa', 'Magazyn', 'Dyspozytor', 'Zarząd', 'HR Manager'];
 const ROLE_N = { Szef: 'Kierownicy Zmian', Kucharz: 'Kucharze', Pomoc: 'Pomoc Kuchni', Zmywak: 'Zmywak', Pakowanie: 'Pakowanie', Kelner: 'Kelnerzy', 'Obsługa': 'Helpdesk', Magazyn: 'Magazyn', Dyspozytor: 'Dyspozytorzy Transportu', 'Social Media': 'Social Media', 'HR Manager': 'HR Manager', 'Zarząd': 'Zarząd' };
 const MIEJSCE = { F: 'Fabryka', R: 'Restauracja' };
@@ -1698,7 +1706,7 @@ function opisPref(pr) {
 function kandydaci(id) {
   const p = P[id], loc = glowneMiejsce(p);
   return DATA.people.filter(q => q.id !== id && (q.role || []).includes(p.rola) && q.akt && q.lok[loc] > 0)
-    .map(q => ({ q, nov: q.m['2026-11'].d.filter(Boolean).length, okt: q.dni['2026-10'] }))
+    .map(q => ({ q, nov: ((q.m[MIES_ROZL] || {}).d || []).filter(Boolean).length, okt: q.dni[MIES_PRZED[MIES_ROZL]] || 0 }))
     .sort((a, b) => a.nov - b.nov || a.okt - b.okt).slice(0, 3);
 }
 function prefRob(id) {
@@ -2193,7 +2201,7 @@ function renderObecnosci() {
     fK += `<td data-tip="Koszt dnia · ${i + 1} ${MIES_D[M.m - 1]}|${zl(d.koszt)}">${d.koszt ? n1(d.koszt / 1000) : ''}</td>`;
   });
   $('#tresc').innerHTML = `
-    <section class="karta"><div class="karta-gl"><div><span class="etykieta">Obecności · z raportów dziennych</span><h2 style="font-size:40px;margin-top:4px">${M.n} 2026</h2>
+    <section class="karta"><div class="karta-gl"><div><span class="etykieta">Obecności · z raportów dziennych</span><h2 style="font-size:40px;margin-top:4px">${M.n} ${M.y}</h2>
       <p class="opis">${esc(opisObecnosci(M))}</p></div>
       ${przelMies('mies', k)}</div>
       <div class="kafle k4">
@@ -2449,8 +2457,8 @@ function blokPublikacji() {
   return `<div class="publ">${btn}<span class="status-w">${S.publ ? `<span class="pill tak">${ik.ok} opublikowany</span>` : '<span class="pill czeka">projekt</span>'}${esc(stan)}</span></div>`;
 }
 function wierszInfo() {
-  const n = nowe(), k = Object.keys(S.pref).filter(id => S.pref[id] && S.pref[id].wyslane).length, all = R().persons.length;
-  return `<div class="info-w"><button class="btn" data-a="widok" data-v="wnioski">${ik.koperta} Wnioski${n ? ` <span class="licz">${n}</span>` : ''}</button><span>Preferencje na grudzień: <b>${k}</b> z ${all} osób · termin 20.11</span></div>`;
+  const n = nowe(), k = Object.keys(S.prefDekl || {}).filter(id => (S.prefDekl[id] || {}).wyslane).length, all = R().persons.length;
+  return `<div class="info-w"><button class="btn" data-a="widok" data-v="wnioski">${ik.koperta} Wnioski${n ? ` <span class="licz">${n}</span>` : ''}</button><span>Preferencje na styczeń: <b>${k}</b> z ${all} osób · termin 15.12</span></div>`;
 }
 function odPracownika(id) {
   const e = S.pref[id], pr = e && e.wyslane, wn = S.wnioski.filter(w => w.osoba === id);
@@ -2511,7 +2519,7 @@ function renderPZarobki() {
   const bary = mies3.map(x => `<div><span>${esc(t('mies')[x.m.k])}</span><i class="${x.m.wtoku ? 'biez' : ''}" style="width:${Math.max(1, x.v / mx * 100)}%"></i><b>${zl(x.v)}</b></div>`).join('');
   $('#tresc').innerHTML = `
     <div class="p-wit">${zdz('powitanie')}${htmlDymka({ tyt: 'ZDZISŁAW', html: `${esc(t('hej'))}, <b>${esc(p.im)}</b>!`, pod: pochw })}</div>
-    <section class="karta"><div class="karta-gl"><div><span class="etykieta">${esc(t('zar_tyt'))}</span><h2 style="font-size:34px;margin-top:4px">${esc(t('mies')[k])} 2026</h2></div>${przelMiesP()}</div>
+    <section class="karta"><div class="karta-gl"><div><span class="etykieta">${esc(t('zar_tyt'))}</span><h2 style="font-size:34px;margin-top:4px">${esc(t('mies')[k])} ${k.slice(0, 4)}</h2></div>${przelMiesP()}</div>
       <div class="p-siatka">
         <div><span class="etykieta">${esc(t('zarobione'))}${M.wtoku ? ' · ' + esc(t('do411')) : ''}</span><div class="duza">${zl(s.podstawa)}</div><div class="duza-p">${esc(t('dni')(dni))} · ${n0(godz)} ${esc(t('godz'))}</div>
           <div class="rozl" style="margin-top:14px">${rozl}</div>${M.wtoku ? `<p class="mala" style="margin-top:8px">${esc(t('rozl_po'))}</p>` : ''}</div>
@@ -2535,9 +2543,10 @@ const ROLE_ZM = ['Szef', 'Kucharz', 'Pomoc', 'Zmywak', 'Pakowanie', 'Kelner', 'O
 const ROLE_DOD = ['Social Media']; // zadanie dodatkowe na zmianie — dopłata za dzień
 const ROLE_BIURO = ['HR Manager', 'Zarząd']; // poza grafikiem zmian
 const ROLE_K = [...ROLE_ZM, ...ROLE_DOD, ...ROLE_BIURO];
-const MIES_ROZL = '2026-11'; // wypłata w toku — od niej liczą się raty
+let MIES_ROZL = '2026-11'; // wypłata w toku — od niej liczą się raty (1.6: z dokumentu „rozl”, ustawMiesRozl)
 const MIES_K = { pl: ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'], ua: ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'] };
-const MIES_POZ = [['2026-11', 'listopad'], ['2026-12', 'grudzień'], ['2027-01', 'styczeń 2027']];
+const MIES_POZ = [];   // 1.6: miesiące wypłat od listopada 2026 (mianownik; po 2026 z rokiem)
+for (let k = '2026-11'; k <= '2028-12'; k = nastMies(k)) MIES_POZ.push([k, MIES_N_PL[+k.slice(5, 7) - 1].toLowerCase() + (k.slice(0, 4) === '2026' ? '' : ' ' + k.slice(0, 4))]);
 const PUSTA_ZAL = () => ({ roleDod: [], lok: null, stawkiRol: {}, zmianyStawek: [], badania: '', bhp: '', pobyt: '', jezyk: '', notatka: '' });
 const TERMINY = [['badania', 'Sanepid', 'Sanepid do', 'z-bad'], ['bhp', 'BHP', 'BHP do', 'z-bhp'], ['pobyt', 'Pobyt', 'Prawo pobytu do', 'z-pob']];   // daty z kartą: klucz, krótka nazwa, etykieta, pole
 function zal(id) { if (!S.zal[id]) S.zal[id] = Object.assign(PUSTA_ZAL(), { role: P[id] ? [...(P[id].role || [])] : [] }); return S.zal[id]; }
@@ -2651,7 +2660,7 @@ function rolaGrupy(p) {
   if (!zm.length) return role[0] || p.rolaZ;
   const od = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), dzien = {};
   Object.keys(p.m || {}).forEach(k => {
-    const m = k === MIES_ROZL ? p.mZ : p.m[k];
+    const m = k === '2026-11' ? p.mZ : k > '2026-11' ? null : p.m[k];   // 1.6: od grudnia role dni z raportów i poprawek
     ((m && m.d) || []).forEach((c, i) => { if (c && c[2] > 0) dzien[`${k}-${pad2(i + 1)}`] = p.rolaZ; });
   });
   const ob = (typeof OB !== 'undefined' && OB[p.id]) || {};
@@ -2693,7 +2702,7 @@ function sekG(tyt, wart, idFor) {
 }
 const poleF = (lab, id, html, kl) => `<div class="pole ${kl || ''}"><label for="${id}">${lab}</label>${html}</div>`;
 const btnDodajF = (a, id) => `<button class="btn dodaj c2 p6" data-a="${a}" data-id="${id}">Dodaj</button>`;
-const opcjeMiesPoz = () => MIES_POZ.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+const opcjeMiesPoz = () => MIES_POZ.filter(([v]) => v >= MIES_ROZL).slice(0, 3).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
 
 function sekcjaRol(id) {
   const p = P[id], z = zalR(id), x = S.res ? osobaPlan(id) : null;
@@ -2826,7 +2835,7 @@ function renderZaloga() {
       <p class="opis">Karta każdej osoby — dotknij nazwiska, by ją otworzyć.</p></div></div>
       <div class="kafle k4">
         <div class="kafel"><span class="etykieta">W załodze</span><span class="w">${ludzie.length}</span><span class="p">${zDod} z drugą rolą · ${zSM} z Social Media</span></div>
-        ${(() => { const l = (S.zaliczki || []).filter(z => z.mies === MIES_ROZL && P[z.osoba]), otw = l.filter(z => !z.umorzona).reduce((a, z) => a + z.kwota, 0), um = l.filter(z => z.umorzona).reduce((a, z) => a + z.kwota, 0), n = new Set(l.map(z => z.osoba)).size; return `<div class="kafel" data-tip="${esc(`Zaliczki i pożyczki|zaliczki do potrącenia (${nazwaMiesPoz(MIES_ROZL)}): ${zl(otw)} · ${n} ${odm(n, 'osoba', 'osoby', 'osób')}${um ? ` · umorzone ${zl(um)}` : ''}|pożyczki: ${aktPoz.length} · raty z listopada ${zl(ratyTeraz)}`)}"><span class="etykieta">Zaliczki i pożyczki</span><span class="w">${zl(otw + saldoAll)}</span><span class="p">zaliczki ${zl(otw)} · pożyczki ${zl(saldoAll)}</span></div>`; })()}
+        ${(() => { const l = (S.zaliczki || []).filter(z => z.mies === MIES_ROZL && P[z.osoba]), otw = l.filter(z => !z.umorzona).reduce((a, z) => a + z.kwota, 0), um = l.filter(z => z.umorzona).reduce((a, z) => a + z.kwota, 0), n = new Set(l.map(z => z.osoba)).size; return `<div class="kafel" data-tip="${esc(`Zaliczki i pożyczki|zaliczki do potrącenia (${nazwaMiesPoz(MIES_ROZL)}): ${zl(otw)} · ${n} ${odm(n, 'osoba', 'osoby', 'osób')}${um ? ` · umorzone ${zl(um)}` : ''}|pożyczki: ${aktPoz.length} · raty z ${MIES_D[+MIES_ROZL.slice(5, 7) - 1]} ${zl(ratyTeraz)}`)}"><span class="etykieta">Zaliczki i pożyczki</span><span class="w">${zl(otw + saldoAll)}</span><span class="p">zaliczki ${zl(otw)} · pożyczki ${zl(saldoAll)}</span></div>`; })()}
         <div class="kafel ${prosby ? 'alarm' : ''}"><span class="etykieta">Prośby</span><span class="w">${prosby}</span><span class="p">zaliczki, pożyczki i inne sprawy</span></div>
         <div class="kafel ${doOdn ? 'alarm' : ''}" data-tip="Terminy|Sanepid, BHP i prawo pobytu: do odnowienia w 30 dni albo po terminie|bez dat: brak daty Sanepidu albo BHP"><span class="etykieta">Terminy</span><span class="w">${doOdn}</span><span class="p">do odnowienia w 30 dni · ${bezDat} bez dat</span></div>
       </div>
@@ -2884,22 +2893,22 @@ function kartaWniosku(w) {
       info += `<div class="info">${kol.length ? `W projekcie grudnia ma wtedy <b>${kol.length} ${odm(kol.length, 'zmianę', 'zmiany', 'zmian')}</b> (${kol.join(', ')}.12). Po przyjęciu ZDZISŁAW przekaże je innym, pilnując poziomu w roli.` : 'W projekcie grudnia nie ma w tych dniach zmian.'}</div>`;
     }
   }
-  if (w.typ === 'choroba' && w.stan === 'nowy' && dni.some(iso => iso.startsWith('2026-11-'))) {
+  if (w.typ === 'choroba' && w.stan === 'nowy' && dni.some(iso => iso.startsWith(MIES_ROZL + '-'))) {
     const k = kandydaci(w.osoba);
-    info += `<div class="info">Kto może zastąpić (${esc(ROLE_N[p.rola].toLowerCase())}, ${MIEJSCE[glowneMiejsce(p)]}, najmniej dni w listopadzie): ${k.length ? k.map(c => `<b>${esc(pelne(c.q))}</b> (${c.nov} ${odm(c.nov, 'dzień', 'dni', 'dni')})`).join(', ') : 'brak osób tej roli'}.</div>`;
+    info += `<div class="info">Kto może zastąpić (${esc(ROLE_N[p.rola].toLowerCase())}, ${MIEJSCE[glowneMiejsce(p)]}, najmniej dni w ${miesMsc(MIES_ROZL)}): ${k.length ? k.map(c => `<b>${esc(pelne(c.q))}</b> (${c.nov} ${odm(c.nov, 'dzień', 'dni', 'dni')})`).join(', ') : 'brak osób tej roli'}.</div>`;
   }
   if (w.typ === 'pozyczka') {
     const l = { kwota: w.kwota, raty: w.raty, od: MIES_ROZL };
     const rata = planRat(l)[0] ? planRat(l)[0].kwota : 0, sr = srPodstawa(p), sal = saldoOsoby(w.osoba);
-    info += `<div class="info">${[sr ? `Rata to ok. <b>${Math.round(rata / sr * 100)}%</b> średniej podstawy (${zl(sr)}, wrzesień–październik)` : '', sal ? `ma już pożyczkę: saldo <b>${zl(sal)}</b>` : 'bez innych pożyczek', w.stan === 'nowy' ? 'raty od wypłaty za listopad' : ''].filter(Boolean).join(' · ')}.</div>`;
+    info += `<div class="info">${[sr ? `Rata to ok. <b>${Math.round(rata / sr * 100)}%</b> średniej podstawy (${zl(sr)}, wrzesień–październik)` : '', sal ? `ma już pożyczkę: saldo <b>${zl(sal)}</b>` : 'bez innych pożyczek', w.stan === 'nowy' ? `raty od wypłaty za ${nazwaMiesPoz(MIES_ROZL)}` : ''].filter(Boolean).join(' · ')}.</div>`;
   }
   let limZ = null, ponadZ = false;
   if (w.typ === 'zaliczka') {
     const m = p.m[MIES_ROZL], sm = (m && m.s) || {}, zar = sm.podstawa || 0, zw = zaliczkiW(w.osoba, MIES_ROZL), rt = ratyW(w.osoba, MIES_ROZL);
     if (w.stan === 'nowy') { limZ = dostepneZal(w.osoba, MIES_ROZL); ponadZ = w.kwota > limZ; }
     const limT = w.stan === 'nowy' ? `<span class="tip-l" data-tip="Limit|zarobione w miesiącu minus potrącenia, raty i zaliczki">limit ${zl(limZ)}</span>` : '';
-    info += `<div class="info">${[`Zarobione w listopadzie (do ${DO_LIS}): <b>${zl(zar)}</b>`, zw.n ? `zaliczki ${zl(zw.all)} (${zw.n})` : 'bez zaliczek', rt ? `rata pożyczki ${zl(rt)}` : '', limT].filter(Boolean).join(' · ')}.${w.stan !== 'nowy' ? '' : ponadZ
-      ? ` <b class="ponad">Ponad limit o ${zl(w.kwota - limZ)}.</b> Przy całości minus przejdzie na grudzień — albo odrzuć z propozycją pożyczki.`
+    info += `<div class="info">${[`Zarobione w ${miesMsc(MIES_ROZL)} (do ${DO_LIS}): <b>${zl(zar)}</b>`, zw.n ? `zaliczki ${zl(zw.all)} (${zw.n})` : 'bez zaliczek', rt ? `rata pożyczki ${zl(rt)}` : '', limT].filter(Boolean).join(' · ')}.${w.stan !== 'nowy' ? '' : ponadZ
+      ? ` <b class="ponad">Ponad limit o ${zl(w.kwota - limZ)}.</b> Przy całości minus przejdzie na ${nazwaMiesPoz(nastMies(MIES_ROZL))} — albo odrzuć z propozycją pożyczki.`
       : ` Po zaliczce do wypłaty zostaje ok. <b>${zl(limZ - w.kwota)}</b>.`}</div>`;
   }
   const btnsW = w.stan !== 'nowy' ? '' : ponadZ
@@ -2950,24 +2959,24 @@ function renderWnioski() {
   const pasuje = w => f === 'wszystkie' || (f === 'grafik' ? (w.typ === 'urlop' || w.typ === 'choroba') : ['pozyczka', 'zaliczka', 'inne'].includes(w.typ));
   const lista = S.wnioski.filter(pasuje).sort((a, b) => (a.stan === 'nowy' ? 0 : 1) - (b.stan === 'nowy' ? 0 : 1) || b.kiedy.localeCompare(a.kiedy));
   const nN = nowe(), all = R().persons.length;
-  const prefs = Object.keys(S.pref).filter(id => S.pref[id] && S.pref[id].wyslane && P[id]).sort((a, b) => S.pref[b].kiedy.localeCompare(S.pref[a].kiedy));
+  const PD = S.prefDekl || {}, prefs = Object.keys(PD).filter(id => PD[id] && PD[id].wyslane && P[id]).sort((a, b) => String(PD[b].kiedy || '').localeCompare(String(PD[a].kiedy || '')));   // 1.6: preferencje na styczeń
   const brak = all - prefs.length;
   let dniUrl = 0; Object.values(S.offSrc).forEach(m => Object.values(m).forEach(s => { if (s === 'urlop' || s === 'choroba') dniUrl++; }));
   const ile = k => S.wnioski.filter(w => w.stan === 'nowy' && (k === 'grafik' ? (w.typ === 'urlop' || w.typ === 'choroba') : ['pozyczka', 'zaliczka', 'inne'].includes(w.typ))).length;
   const seg = `<div class="fg"><div class="seg c6" role="group" aria-label="Rodzaj wniosków">${[['wszystkie', 'Wszystkie', nN, ''], ['grafik', 'Grafik', ile('grafik'), 'Grafik|urlopy i chorobowe'], ['kadry', 'Kadry', ile('kadry'), 'Kadry|zaliczki, pożyczki i inne sprawy']].map(([v, n, c, tip]) => `<button data-a="wnFiltr" data-v="${v}" aria-pressed="${f === v}"${tip ? ` data-tip="${tip}"` : ''}>${n}${c ? ` <span class="licz">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   const karty = lista.length ? lista.map(kartaWniosku).join('') : `<div class="dobrze">${ik.ok}<span>${S.wnioski.length ? 'Brak wniosków tego rodzaju.' : 'Skrzynka pusta. Zobacz, jak to działa: <b>Zmień konto</b> (ikona w prawym górnym rogu) → wejdź jako pracownik → <b>Do HR</b> → wyślij urlop, chorobowe albo prośbę o zaliczkę lub pożyczkę. Potem wróć tu jako HR Manager.'}</span></div>`;
-  const pr = prefs.length ? prefs.map(id => `<div class="dekl"><b><button data-a="osoba" data-id="${id}">${esc(pelne(P[id]))}</button></b><span>${czasZ(new Date(S.pref[id].kiedy))}</span><span style="grid-column:1/3">${opisPref(S.pref[id].wyslane)}</span></div>`).join('') : `<div class="dobrze">${ik.kalendarz}<span>Nikt jeszcze nie wysłał preferencji. Pracownik robi to w zakładce <b>Grudzień</b> — z telefonu, po polsku albo po ukraińsku.</span></div>`;
+  const pr = prefs.length ? prefs.map(id => `<div class="dekl"><b><button data-a="osoba" data-id="${id}">${esc(pelne(P[id]))}</button></b><span>${PD[id].kiedy ? czasZ(new Date(PD[id].kiedy)) : ''}</span><span style="grid-column:1/3">${opisPref(PD[id].wyslane)}</span></div>`).join('') : `<div class="dobrze">${ik.kalendarz}<span>Nikt jeszcze nie wysłał preferencji. Pracownik robi to w zakładce <b>Grafik</b> — z telefonu, po polsku albo po ukraińsku.</span></div>`;
   $('#tresc').innerHTML = `
     <section class="karta"><div class="karta-gl"><div><span class="etykieta">Od załogi</span><h2 style="font-size:40px;margin-top:4px">Skrzynka HR</h2>
       <p class="opis">Wszystko, co załoga wysyła z telefonu — od razu z podpowiedzią, co dalej.</p></div></div>
       <div class="kafle k3">
         <div class="kafel ${nN ? 'alarm' : ''}"><span class="etykieta">Nowe wnioski</span><span class="w">${nN}</span><span class="p">${S.wnioski.length} ${odm(S.wnioski.length, 'wniosek', 'wnioski', 'wniosków')} razem</span></div>
-        <div class="kafel"><span class="etykieta">Preferencje na grudzień</span><span class="w">${prefs.length} <small>z ${all}</small></span><span class="p">termin 20.11 · brak od ${brak} ${odm(brak, 'osoby', 'osób', 'osób')}</span></div>
+        <div class="kafel"><span class="etykieta">Preferencje na styczeń</span><span class="w">${prefs.length} <small>z ${all}</small></span><span class="p">termin 15.12 · brak od ${brak} ${odm(brak, 'osoby', 'osób', 'osób')}</span></div>
         <div class="kafel"><span class="etykieta">Urlopy i L4 w grudniu</span><span class="w">${dniUrl}</span><span class="p">${odm(dniUrl, 'dzień wpisany', 'dni wpisane', 'dni wpisanych')} do grafiku</span></div>
       </div>
     </section>
     <section class="karta"><div class="karta-gl"><div><h2>Wnioski</h2><p class="opis">Najpierw nowe. Przyjęty urlop trafia do grafiku, zaliczka i pożyczka — do Załogi.</p></div>${nN ? `<span class="gl-w">${nN} ${odm(nN, 'nowy', 'nowe', 'nowych')}</span>` : ''}</div>${seg}<div class="luki" style="margin-top:12px">${karty}</div></section>
-    <section class="karta"><div class="karta-gl"><div><h2>Preferencje na grudzień</h2><p class="opis">„Nie mogę” blokuje dzień, „chcę pracować” i miejsce to życzenie.</p></div>
+    <section class="karta"><div class="karta-gl"><div><h2>Preferencje na styczeń</h2><p class="opis">„Nie mogę” blokuje dzień, „chcę pracować” i miejsce to życzenie.</p></div>
       <div class="przyciski"><button class="btn" data-a="kopiujPrzyp" data-tip="Przypomnienie|tekst do wklejenia na WhatsApp">${ik.kopiuj} Kopiuj przypomnienie</button></div></div>
       <div class="luki">${pr}</div></section>`;
 }
@@ -2978,7 +2987,7 @@ function decyzjaLokalna(wid, stan, kwOver, mimo) {
   const otwarta = $('#kz-t') ? w.osoba : null;
   if (stan === 'przyjety' && w.typ === 'zaliczka') {
     const lim = dostepneZal(w.osoba, MIES_ROZL), kw = Math.min(w.kwota, kwOver || w.kwota);
-    if ((kw > lim && !mimo) || kw < 1) { render(); if (otwarta) kartaZalogi(otwarta); toast('czyta', `Ponad limit: ${esc(p.im)} może dostać najwyżej ${zl(lim)} zaliczki w wypłacie za listopad. Przyjmij mniejszą kwotę albo zaproponuj pożyczkę.`); return; }
+    if ((kw > lim && !mimo) || kw < 1) { render(); if (otwarta) kartaZalogi(otwarta); toast('czyta', `Ponad limit: ${esc(p.im)} może dostać najwyżej ${zl(lim)} zaliczki w wypłacie za ${nazwaMiesPoz(MIES_ROZL)}. Przyjmij mniejszą kwotę albo zaproponuj pożyczkę.`); return; }
     w.kwotaPrzyjeta = kw; w.ponadLimit = kw > lim;
   }
   w.stan = stan; w.odp = inp ? inp.value.trim() : ''; w.odpKiedy = new Date().toISOString();
@@ -2987,11 +2996,11 @@ function decyzjaLokalna(wid, stan, kwOver, mimo) {
   let msg;
   if (stan === 'przyjety' && w.typ === 'pozyczka') {
     S.pozyczki.push({ id: 'p' + Date.now().toString(36), osoba: w.osoba, kwota: w.kwota, raty: w.raty, od: MIES_ROZL, opis: w.tekst || '', kiedy: new Date().toISOString(), zWniosku: w.id });
-    msg = `Przyjęte. Pożyczka ${esc(opisPozyczki({ kwota: w.kwota, raty: w.raty, od: MIES_ROZL }))} jest w Załodze — pierwsza rata od wypłaty za listopad.`;
+    msg = `Przyjęte. Pożyczka ${esc(opisPozyczki({ kwota: w.kwota, raty: w.raty, od: MIES_ROZL }))} jest w Załodze — pierwsza rata od wypłaty za ${nazwaMiesPoz(MIES_ROZL)}.`;
   }
   if (stan === 'przyjety' && w.typ === 'zaliczka') {
     S.zaliczki.push({ id: 'z' + Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36), osoba: w.osoba, kwota: w.kwotaPrzyjeta || w.kwota, ponadLimit: !!w.ponadLimit, data: dzisIso(), mies: MIES_ROZL, opis: w.tekst || '', kiedy: new Date().toISOString(), umorzona: null, zWniosku: w.id });
-    msg = `Przyjęte. Zaliczka ${zl(w.kwotaPrzyjeta || w.kwota)} jest w karcie: ${esc(p.im)} — zejdzie z wypłaty za listopad.`;
+    msg = `Przyjęte. Zaliczka ${zl(w.kwotaPrzyjeta || w.kwota)} jest w karcie: ${esc(p.im)} — zejdzie z wypłaty za ${nazwaMiesPoz(MIES_ROZL)}.`;
   }
   if (gr) { uruchom(); const ile = S.zmiany.size; msg = `Przyjęte. ${esc(p.im)}: ${w.typ === 'urlop' ? 'urlop' : 'chorobowe'} ${esc(fmtZakres(w.od, w.do))} jest już w grafiku — przestawiłem ${ile} ${odm(ile, 'pole', 'pola', 'pól')}.`; }
   else zapisz();
@@ -3075,8 +3084,8 @@ function renderWyplaty() {
   const th = `<th class="os l">Osoba</th><th>Dni</th><th>Godz.</th>${KOL.map(x => `<th${NG[x][1] ? ` data-tip="${esc(NG[x][1])}"` : ''}>${NG[x][0]}</th>`).join('')}${edW ? '<th class="ed"><span class="sr">Kwoty</span></th>' : ''}`;
   const pWyp = [tot.rt ? `raty ${zl(tot.rt)}` : '', tot.przen ? `minus ${zl(Math.abs(tot.przen))}` : ''].filter(Boolean).join(' · ') || 'po potrąceniach';
   $('#tresc').innerHTML = `
-    <section class="karta"><div class="karta-gl"><div><span class="etykieta">Wypłaty${ro ? ' · podgląd' : ''}</span><div class="wyp-tyt"><h2 style="font-size:40px">${M.n} 2026</h2>${ro ? '' : przyciskiWyplat()}</div>
-      ${M.wtoku ? '<p class="opis">' + (edW ? 'Miesiąc w toku — dniówki rosną z raportów dnia. Bonus, dodatek, potrącenie, przelew i gotówkę wpisujesz ołówkiem w wierszu; puste pole = kwota z pliku Z.' : 'Miesiąc w toku — dniówki rosną z raportów dnia; kwoty wpisuje HR.') + '</p>' : ''}</div>
+    <section class="karta"><div class="karta-gl"><div><span class="etykieta">Wypłaty${ro ? ' · podgląd' : ''}</span><div class="wyp-tyt"><h2 style="font-size:40px">${M.n} ${M.y}</h2>${ro ? '' : przyciskiWyplat()}</div>
+      ${opisWyplat(k, M, edW)}</div>
       ${przelMies('miesW', k)}</div>
       <div class="kafle k4">
         <div class="kafel"><span class="etykieta">Podstawa</span><span class="w">${zl(tot.podstawa)}</span><span class="p">${tot.n} ${odm(tot.n, 'osoba', 'osoby', 'osób')}</span></div>
@@ -3188,6 +3197,7 @@ const AKCJE_ZARZAD = new Set(['widok', 'filtr', 'przelacz', 'motyw', 'instrukcja
 const proc = v => (isFinite(v) ? n1(v * 100) + '%' : '—');
 let SPRZ = { mies: {}, dni: {} };
 const MIES_K3 = [['2026-09', 'Wrzesień'], ['2026-10', 'Październik'], ['2026-11', 'Listopad']];
+const dSprz = k => { const sd = SPRZ.mies[k] && SPRZ.mies[k].do; return sd ? `${+sd.slice(8)}.${+sd.slice(5, 7)}` : ''; };   // 1.6: dzień, do którego jest sprzedaż
 const WD_W = ['w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę', 'w niedzielę'];
 const wolno = n => !tylkoPodglad() || AKCJE_ZARZAD.has(n);
 const WIDOKI_Z = { koszty: renderZKoszty, wyplaty: renderWyplaty, grafik: renderZGrafik };
@@ -3195,7 +3205,7 @@ const WIDOKI_Z = { koszty: renderZKoszty, wyplaty: renderWyplaty, grafik: render
 /* koszt pracy z obecności: dniówki wg miejsca (F, R, nieznane), dodatki, bonusy (z umorzonymi zaliczkami) */
 function kosztMies(k) {
   const o = { F: 0, R: 0, U: 0, osd: 0, dod: 0, bon: 0 };
-  const doD = k === MIES_ROZL && SPRZ.mies[k] && SPRZ.mies[k].do ? +SPRZ.mies[k].do.slice(8) : 99;   // listopad: tylko dni, dla których jest sprzedaż
+  const doD = SPRZ.mies[k] && SPRZ.mies[k].do ? +SPRZ.mies[k].do.slice(8) : 99;   // miesiąc ze sprzedażą do dnia (listopad): tylko dni, dla których jest sprzedaż
   DATA.people.forEach(p => {
     const m = p.m[k]; if (!m) return;
     m.d.forEach((c, i) => { if (!c || i + 1 > doD) return; o.osd++; o[c[0] === 'F' || c[0] === 'R' ? c[0] : 'U'] += c[2] || 0; });
@@ -3289,11 +3299,11 @@ function renderZKoszty() {
   const pozS = S.pozyczki.filter(l => P[l.osoba]).reduce((a, l) => a + saldoPoz(l), 0);
   const kto = S.konto && S.konto.id && P[S.konto.id] ? `, ${esc(P[S.konto.id].im)}` : '';
   const wiersze = mies.map(m => {
-    const sp = m.s.F + m.s.R, wt = m.k === MIES_ROZL, wrz = m.k === '2026-09';
-    return `<tr><td class="l"><b>${m.n}</b>${wt ? ` <span class="mala">1–${DO_SPRZ}</span>` : ''}</td><td class="mono">${n0(sp)}</td><td class="mono">${n0(m.c.dn)}</td><td class="mono"><b>${proc(m.c.dn / sp)}</b></td>
+    const sp = m.s.F + m.s.R, wt = !!(SPRZ.mies[m.k] && SPRZ.mies[m.k].do), wrz = m.k === '2026-09';
+    return `<tr><td class="l"><b>${m.n}</b>${wt ? ` <span class="mala">1–${dSprz(m.k)}</span>` : ''}</td><td class="mono">${n0(sp)}</td><td class="mono">${n0(m.c.dn)}</td><td class="mono"><b>${proc(m.c.dn / sp)}</b></td>
       <td class="mono" data-tip="${esc(wrz ? 'Wrzesień|miejsce pracy zapisywane od 23.09' : `Fabryka · ${m.n}|dniówki ${zl(m.c.F)} ÷ sprzedaż ${zl(m.s.F)}`)}">${wrz ? '—' : proc(m.c.F / m.s.F)}</td>
       <td class="mono" data-tip="${esc(wrz ? 'Wrzesień|miejsce pracy zapisywane od 23.09' : `Restauracja · ${m.n}|dniówki ${zl(m.c.R)} ÷ sprzedaż ${zl(m.s.R)}`)}">${wrz ? '—' : proc(m.c.R / m.s.R)}</td>
-      <td class="mono">${n0(m.c.dod + m.c.bon)}</td><td class="mono"${wt ? ' data-tip="Listopad|dodatki wpisane za cały miesiąc — udział po jego zamknięciu"' : ''}>${wt ? 'w toku' : proc((m.c.dn + m.c.dod + m.c.bon) / sp)}</td><td class="mono">${n0(m.c.osd)}</td></tr>`;
+      <td class="mono">${n0(m.c.dod + m.c.bon)}</td><td class="mono"${wt ? ` data-tip="${esc(m.n)}|sprzedaż w aplikacji do ${dSprz(m.k)} — udział z dodatkami po jej uzupełnieniu"` : ''}>${wt ? 'w toku' : proc((m.c.dn + m.c.dod + m.c.bon) / sp)}</td><td class="mono">${n0(m.c.osd)}</td></tr>`;
   }).join('') + `<tr class="plan"><td class="l"><b>Grudzień</b> <span class="mala">plan</span></td><td class="mono" data-tip="Sprzedaż · grudzień 2025|plan grudnia 2026 liczony wobec tej sprzedaży">${n0(s25t)}</td><td class="mono">${n0(plan.dn)}</td><td class="mono"><b>${proc(plan.dn / s25t)}</b></td><td class="mono">${proc(plan.F / s25.F)}</td><td class="mono">${proc(plan.R / s25.R)}</td><td class="mono zero">—</td><td class="mono zero">—</td><td class="mono">${n0(plan.osd)}</td></tr>`;
   const kRole = {};
   DATA.people.forEach(p => { const m = p.m['2026-10']; if (!m) return; const d = m.d.filter(Boolean); if (!d.length) return; const o = kRole[p.rola] = kRole[p.rola] || { os: 0, osd: 0, zl: 0 }; o.os++; o.osd += d.length; o.zl += d.reduce((a, c) => a + (c[2] || 0), 0); });
@@ -3412,7 +3422,7 @@ const A = {
   wnTak: el => decyzja(el.dataset.id, 'przyjety', el.dataset.kw ? +el.dataset.kw : null, el.dataset.mimo === '1'),
   wnNie: el => decyzja(el.dataset.id, 'odrzucony'),
   kopiujPrzyp: () => {
-    const txt = 'Cześć! Preferencje na grudzień składamy w team.dysza.app do 20 listopada — zaloguj się tym samym loginem i PIN-em co w innych aplikacjach Dyszy. Zaznacz dni, w które nie możesz, i ile dni chcesz pracować. Dziękuję! Aneta\n\nПривіт! Побажання на грудень надсилаємо в team.dysza.app до 20 листопада — увійди тим самим логіном і PIN-кодом, що й в інших застосунках Dysza. Познач дні, коли не можеш, і скільки днів хочеш працювати. Дякую! Анета';
+    const txt = 'Cześć! Preferencje na styczeń składamy w team.dysza.app do 15 grudnia — zaloguj się tym samym loginem i PIN-em co w innych aplikacjach Dyszy. Zaznacz dni, w które nie możesz, i ile dni chcesz pracować. Dziękuję! Aneta\n\nПривіт! Побажання на січень надсилаємо в team.dysza.app до 15 грудня — увійди тим самим логіном і PIN-кодом, що й в інших застосунках Dysza. Познач дні, коли не можеш, і скільки днів хочеш працювати. Дякую! Анета';
     try { navigator.clipboard.writeText(txt).then(() => toast('ok', 'Skopiowano przypomnienie po polsku i po ukraińsku — wklej na grupie WhatsApp.'), () => pokazKopie(txt, 'Przypomnienie')); } catch (e) { pokazKopie(txt, 'Przypomnienie'); }
   },
   pMies: el => { S.pMies = el.dataset.v; zapisz(); render(); },
@@ -3531,7 +3541,7 @@ const WIDOKI_P = { zarobki: renderPZarobki, grudzien: renderPGrudzien, dohr: ren
 function render() {
   if (S.konto && S.konto.typ === 'prac' && !P[S.konto.id]) S.konto = null;
   if (!S.konto) { pokazLogowanie(''); return; }
-  if (DATA.people.length) przeliczListopad();
+  if (DATA.people.length) przeliczRozliczenia();
   document.documentElement.lang = S.konto && S.konto.typ === 'prac' && S.jezyk === 'ua' ? 'uk' : 'pl';
   renderNag();
   if (S.konto.typ === 'prac') (WIDOKI_P[S.widok] || renderPZarobki)();
@@ -4013,7 +4023,7 @@ Object.assign(TXT.pl, { nav_gru: 'Grafik', gr_mies: 'Grudzień 2026', gr_nie: 'G
 Object.assign(TXT.ua, { nav_gru: 'Графік', gr_mies: 'Грудень 2026', gr_nie: 'Графік на грудень ведемо в таблиці. Про свої дні запитай Анету.', pref_tyt: 'Мої побажання на січень', termin: 'Термін: до 15 грудня', maxdni: 'Максимум днів у січні', ok_pref: 'Надіслано! Твої побажання врахують під час складання графіка на січень.' });
 const KLUCZE_DOK = ['fair', 'limitMode', 'maxStreak', 'maxMonth', 'smDzien', 'tryby', 'decl', 'include', 'seed', 'wersja', 'publ', 'zal', 'pozyczki', 'zaliczki', 'plany', 'obKor', 'wyp', 'sekcje', 'rozl'];
 const DOMYSLNE_DOK = { fair: 'dni', limitMode: 'historia', maxStreak: 6, maxMonth: 22, smDzien: 1, tryby: {}, decl: {}, include: {}, seed: 7, wersja: 1, publ: null, zal: {}, pozyczki: [], zaliczki: [], obKor: {}, wyp: {}, sekcje: {}, rozl: null };
-let JA = null, OB = {}, NIEZNANI = [], NOWI = [], DO_LIS = '', DO_Z = 0, DO_SPRZ = '', PLANY_SERWER = null, ODSW = null, ZAPISANO = null;
+let JA = null, OB = {}, NIEZNANI = [], NOWI = [], DO_LIS = '', DO_Z = 0, DO_Z_LIS = 0, DO_SPRZ = '', PLANY_SERWER = null, ODSW = null, ZAPISANO = null;
 const SYNC = { w: {}, js: {}, pref: null, czeka: null, kolejka: Promise.resolve(), blad: false };
 
 function czytaj(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -4205,7 +4215,7 @@ function korAttr(id, k, i) {                                 // komórka Obecno�
   return iso <= dzisIso() ? ` data-a="obKor" data-id="${id}" data-d="${iso}" role="button" aria-label="Popraw dzień: ${esc(pelne(P[id]))}, ${i + 1} ${MIES_D[+k.slice(5) - 1]}"` : '';
 }
 function opisObecnosci(M) {
-  if (!M.wtoku) return `Kto, gdzie i ile godzin — z pliku Z-${M.n.toUpperCase()}-${M.y} (archiwum).`;
+  if (!M.wtoku) return M.k >= '2026-11' ? `Kto, gdzie i ile godzin — ${M.k === '2026-11' && DO_Z_LIS ? `1–${DO_Z_LIS}.11 z pliku Z, potem z raportów dnia` : 'z raportów dnia'} i poprawek HR · miesiąc zamknięty.` : `Kto, gdzie i ile godzin — z pliku Z-${M.n.toUpperCase()}-${M.y} (archiwum).`;
   const zakres = DO_Z ? `1–${DO_Z}.${M.m} z pliku Z, potem z raportów dnia` : 'z raportów dnia';
   return `Kto, gdzie i ile godzin — dane do ${DO_LIS || '—'}: ${zakres}.${mozeHR() ? ' Poprawka: dotknij dnia.' : ''}${NIEZNANI.length ? ` Spoza listy: ${spozaOpis()}.` : ''}`;
 }
@@ -4220,7 +4230,7 @@ function czytajKor() {
 function kartaPoprawki(id, iso) {
   const p = P[id]; if (!p) return;
   const i = +iso.slice(8) - 1, c = p.m[MIES_ROZL].d[i];
-  const zx = p.mZ && p.mZ.d[i], rx = (OB[id] || {})[iso], kor = ((S.obKor || {})[id] || {})[iso];
+  const zx = iso.startsWith('2026-11') && p.mZ && p.mZ.d[i], rx = (OB[id] || {})[iso], kor = ((S.obKor || {})[id] || {})[iso];
   if (!S.kor || S.kor.id !== id || S.kor.iso !== iso) {
     S.kor = kor ? { id, iso, lok: kor.lok || '', godz: +kor.godz || p.godz || 12, rola: kor.rola || p.rola }
       : { id, iso, lok: c && (c[0] === 'F' || c[0] === 'R') ? c[0] : (rx && rx.lok) || 'R', godz: (c && c[1]) || (rx && rx.godz) || p.godz || 12, rola: (rx && rx.rola) || p.rola };
@@ -4245,16 +4255,16 @@ function kartaPoprawki(id, iso) {
 /* kwoty wypłaty — szuflada */
 function kartaKwot(id, k) {
   const p = P[id]; if (!p || !p.m[k]) return;
-  const zs = (p.mZ && k === MIES_ROZL ? p.mZ.s : p.m[k].s) || {}, w = ((S.wyp || {})[k] || {})[id] || {}, M = mies(k);
+  const zs = (p.mZ && k === '2026-11' ? p.mZ.s : k > '2026-11' ? {} : p.m[k].s) || {}, w = ((S.wyp || {})[k] || {})[id] || {}, M = mies(k);
   const pole = f => poleF(NAZWY_KW[f] + ' (zł)', 'kw-' + f, `<input type="number" id="kw-${f}" data-kw="${f}" min="0" step="0.01" inputmode="decimal" value="${typeof w[f] === 'number' ? w[f] : ''}" placeholder="${zs[f] ? 'z pliku Z: ' + n0(zs[f]) : '0'}">`, 'c2');
   S.kw = { id, k };
   $('#nakladka').innerHTML = `<div class="zaslona" data-a="zamknij"><aside class="szuflada" data-kw-os="${id}" role="dialog" aria-modal="true" aria-labelledby="kw-t" data-stop="1">
-    <div class="sz-g"><div><span class="etykieta">Wypłata · ${esc(M.n)} ${M.y}</span><h2 id="kw-t">${esc(pelne(p))}</h2><p class="mala" style="margin-top:6px">Puste pole = kwota z pliku Z. Zaliczki i raty dolicza aplikacja.${w.kiedy ? ` Wpisane: ${esc(w.kto || '')}, ${esc(fmtKiedy(w.kiedy))}.` : ''}</p></div><button class="ikbtn" data-a="zamknij" aria-label="Zamknij">${ik.x}</button></div>
+    <div class="sz-g"><div><span class="etykieta">Wypłata · ${esc(M.n)} ${M.y}</span><h2 id="kw-t">${esc(pelne(p))}</h2><p class="mala" style="margin-top:6px">${k === '2026-11' ? 'Puste pole = kwota z pliku Z.' : 'Puste pole = 0 zł.'} Zaliczki i raty dolicza aplikacja.${w.kiedy ? ` Wpisane: ${esc(w.kto || '')}, ${esc(fmtKiedy(w.kiedy))}.` : ''}</p></div><button class="ikbtn" data-a="zamknij" aria-label="Zamknij">${ik.x}</button></div>
     <div class="sz-sek">${sekG('Wypłacić', '<span id="kw-wyp">—</span>')}
       <div class="fg">${pole('bonus')}${pole('dodatek')}${pole('potracenie')}</div>
       <div class="fg">${pole('na_konto')}${pole('gotowka')}<div class="pole c2"><span class="etykieta">Pozostaje</span><div class="ro-box" id="kw-poz">—</div></div></div>
       <span class="mala">Przelew bez zaliczek — zaliczki z Załogi aplikacja dolicza do „Na konto”.</span></div>
-    <div class="sz-sek"><div class="fg">${Object.keys(kwotyMies(id, k)).length ? '<button class="btn c2" data-a="wypWyczysc">Jak w pliku Z</button>' : '<span class="c2"></span>'}<button class="btn c2" data-a="zamknij">Anuluj</button><button class="btn tak c2" data-a="wypZapisz">Zapisz</button></div></div>
+    <div class="sz-sek"><div class="fg">${Object.keys(kwotyMies(id, k)).length ? `<button class="btn c2" data-a="wypWyczysc">${k === '2026-11' ? 'Jak w pliku Z' : 'Wyczyść'}</button>` : '<span class="c2"></span>'}<button class="btn c2" data-a="zamknij">Anuluj</button><button class="btn tak c2" data-a="wypZapisz">Zapisz</button></div></div>
   </aside></div>`;
   przeliczKwoty();
 }
@@ -4273,7 +4283,7 @@ function przeliczKwoty() {                                    // podgląd na ży
   const q = S.kw; if (!q || !$('#kw-poz')) return;
   const p = P[q.id], pola = polaKwot();
   if (typeof pola === 'string') { $('#kw-wyp').textContent = '—'; $('#kw-poz').textContent = '—'; return; }
-  const zs = (p.mZ && q.k === MIES_ROZL ? p.mZ.s : p.m[q.k].s) || {}, s = p.m[q.k].s || {};
+  const zs = (p.mZ && q.k === '2026-11' ? p.mZ.s : q.k > '2026-11' ? {} : p.m[q.k].s) || {}, s = p.m[q.k].s || {};
   const v = f => (pola[f] == null ? (zs[f] || 0) : pola[f]);
   const zal = zaliczkiW(q.id, q.k), rt = ratyW(q.id, q.k), pk = MIES_PRZED[q.k];
   const pr = q.k >= ROZL_OD && pk ? rozliczenie(q.id, pk) : null, przen = pr ? Math.min(0, pr.pozostaje) : 0;
@@ -4288,7 +4298,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.closest && e.target.closest('[data-kor-pole]') && S.kor) { czytajKor(); const el = $('#kor-kw'), p = P[S.kor.id]; if (el && p && S.kor.lok) el.textContent = zl(kwotaDnia(p, S.kor.rola, S.kor.iso, S.kor.godz)); }
 });
-function poZmianie(txt) { przeliczListopad(); zapisz(); $('#nakladka').innerHTML = ''; render(); toast('ok', esc(txt)); }
+function poZmianie(txt) { przeliczRozliczenia(); zapisz(); $('#nakladka').innerHTML = ''; render(); toast('ok', esc(txt)); }
 Object.assign(A, {
   obKor: el => { S.kor = null; kartaPoprawki(el.dataset.id, el.dataset.d); },
   korLok: el => { if (!S.kor) return; czytajKor(); S.kor.lok = el.dataset.v; kartaPoprawki(S.kor.id, S.kor.iso); },
@@ -4323,7 +4333,7 @@ Object.assign(A, {
     const q = S.kw; if (!q || !mozeKwoty(q.k)) return;
     if (S.wyp[q.k]) { delete S.wyp[q.k][q.id]; if (!Object.keys(S.wyp[q.k]).length) delete S.wyp[q.k]; }
     S.kw = null;
-    poZmianie(`${pelne(P[q.id])}: kwoty jak w pliku Z.`);
+    poZmianie(`${pelne(P[q.id])}: ${q.k === '2026-11' ? 'kwoty jak w pliku Z' : 'kwoty wyczyszczone'}.`);
   },
 });
 
@@ -4333,7 +4343,7 @@ const IK_DRUK = SVG('<path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" heigh
 const DRUK_BAZA = 'druk/';
 let DRUK_ZAJETY = false;
 const czasPl = d => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
-const przyciskiWyplat = () => mozeHR() ? `<div class="druk-p"><button class="btn" data-a="drukZbiorczy" data-test="druk-zbiorczy">${IK_DRUK}<span>Wydruk zbiorczy</span></button><button class="btn" data-a="drukZaloga" data-test="druk-zaloga">${IK_DRUK}<span>Wydruk załogi</span></button></div>` : '';
+const przyciskiWyplat = () => mozeHR() ? `<div class="druk-p"><button class="btn" data-a="drukZbiorczy" data-test="druk-zbiorczy">${IK_DRUK}<span>Wydruk zbiorczy</span></button><button class="btn" data-a="drukZaloga" data-test="druk-zaloga">${IK_DRUK}<span>Wydruk załogi</span></button>${przyciskRozl(S.miesW)}</div>` : '';
 async function drukuj(el, nazwa, zrob) {
   if (DRUK_ZAJETY || !mozeHR()) return;
   DRUK_ZAJETY = true;
@@ -4376,35 +4386,38 @@ Object.assign(A, {
 });
 
 /* ───────── dane z bazy ───────── */
-function przeliczListopad() {                                // arkusz Z (dni z kwotą) + raporty dnia (dni bez kwoty, liczone ze stawek z Załogi)
-  const K = MIES_ROZL, N = 30;
+function przeliczRozliczenia() {                             // 1.6: listopad = plik Z (dni z kwotą) + raporty dnia; od grudnia = raporty dnia; poprawki HR i kwoty z Wypłat — wszędzie
   let max = 0, zmax = 0;
-  DATA.people.forEach(p => {
-    const z = p.mZ; if (!z) return;
-    const d = Array.from({ length: N }, (_, i) => (z.d[i] ? z.d[i].slice(0, 3) : 0));
-    const ob = OB[p.id] || {};
-    for (let i = 0; i < N; i++) {
-      const iso = `${K}-${pad2(i + 1)}`, zx = d[i], rx = ob[iso];
-      if (zx && zx[2] > 0) { zmax = Math.max(zmax, i + 1); continue; }
-      if (rx) d[i] = [rx.lok, rx.godz, kwotaDnia(p, rx.rola || p.rola, iso, rx.godz), 1];
-      else if (zx) d[i] = [zx[0], zx[1], kwotaDnia(p, p.rola, iso, zx[1]), 1];
-    }
-    const kor = (S.obKor || {})[p.id] || {};               // poprawki HR: ostatnie słowo dla dnia (także dni z pliku Z)
-    Object.keys(kor).forEach(iso => {
-      const i = +iso.slice(8) - 1, x = kor[iso]; if (iso.slice(0, 7) !== K || !(i >= 0 && i < N) || !x) return;
-      const g = +x.godz || 12;
-      d[i] = x.lok ? [x.lok, g, kwotaDnia(p, x.rola || p.rola, iso, g), 2] : 0;
+  MIESIACE.filter(M => M.k >= '2026-11').forEach(M => {
+    const K = M.k, N = M.dni, zK = K === '2026-11';
+    DATA.people.forEach(p => {
+      const z = zK ? p.mZ : null; if (zK && !z) return;
+      const d = Array.from({ length: N }, (_, i) => (z && z.d[i] ? z.d[i].slice(0, 3) : 0));
+      const ob = OB[p.id] || {};
+      for (let i = 0; i < N; i++) {
+        const iso = `${K}-${pad2(i + 1)}`, zx = d[i], rx = ob[iso];
+        if (zx && zx[2] > 0) { zmax = Math.max(zmax, i + 1); continue; }
+        if (rx) d[i] = [rx.lok, rx.godz, kwotaDnia(p, rx.rola || p.rola, iso, rx.godz), 1];
+        else if (zx) d[i] = [zx[0], zx[1], kwotaDnia(p, p.rola, iso, zx[1]), 1];
+      }
+      const kor = (S.obKor || {})[p.id] || {};             // poprawki HR: ostatnie słowo dla dnia (także dni z pliku Z)
+      Object.keys(kor).forEach(iso => {
+        const i = +iso.slice(8) - 1, x = kor[iso]; if (iso.slice(0, 7) !== K || !(i >= 0 && i < N) || !x) return;
+        const g = +x.godz || 12;
+        d[i] = x.lok ? [x.lok, g, kwotaDnia(p, x.rola || p.rola, iso, g), 2] : 0;
+      });
+      const s = Object.assign({}, (z && z.s) || {}, kwotyMies(p.id, K));   // kwoty wpisane w aplikacji zastępują te z pliku Z
+      s.podstawa = d.reduce((a, x) => a + (x ? x[2] || 0 : 0), 0);
+      s.wyplacic = s.podstawa + (s.bonus || 0) + (s.dodatek || 0) - (s.potracenie || 0);
+      s.pozostaje = s.wyplacic - (s.na_konto || 0) - (s.gotowka || 0);
+      p.m[K] = { d, s, z: z ? z.zr : '' };
+      p.dni[K] = d.filter(Boolean).length;
+      d.forEach((x, i) => { if (x) { if (K === MIES_ROZL) max = Math.max(max, i + 1); const iso = `${K}-${pad2(i + 1)}`; if (!p.last || p.last < iso) p.last = iso; } });
     });
-    const s = Object.assign({}, z.s || {}, kwotyMies(p.id, K));   // kwoty wpisane w aplikacji zastępują te z pliku Z
-    s.podstawa = d.reduce((a, x) => a + (x ? x[2] || 0 : 0), 0);
-    s.wyplacic = s.podstawa + (s.bonus || 0) + (s.dodatek || 0) - (s.potracenie || 0);
-    s.pozostaje = s.wyplacic - (s.na_konto || 0) - (s.gotowka || 0);
-    p.m[K] = { d, s, z: z.zr };
-    p.dni[K] = d.filter(Boolean).length;
-    d.forEach((x, i) => { if (x) { max = Math.max(max, i + 1); const iso = `${K}-${pad2(i + 1)}`; if (!p.last || p.last < iso) p.last = iso; } });
   });
-  DO_LIS = max ? `${max}.11` : '';
-  DO_Z = zmax;
+  DO_LIS = max ? `${max}.${+MIES_ROZL.slice(5, 7)}` : '';
+  DO_Z_LIS = zmax;
+  DO_Z = MIES_ROZL === '2026-11' ? zmax : 0;
   TXT.pl.do411 = DO_LIS ? 'do ' + DO_LIS : 'w toku';
   TXT.ua.do411 = DO_LIS ? 'до ' + DO_LIS : 'триває';
 }
@@ -4418,13 +4431,14 @@ function spozaOpis() {
 }
 function zaladuj(d, zachowaj) {
   const W = d.wspolne || {};
+  ustawMiesRozl(d.stan);                                        // 1.6: miesiąc rozliczeń w toku z dokumentu „rozl”
   NOWI = Array.isArray(d.nowi) ? d.nowi : [];                    // nowe osoby z managera (tylko HR) — czekają na dodanie do Załogi
   DATA = { people: d.ludzie || [], prof: W.prof || {}, dec: W.dec || [], model: W.model || {}, meta: W.meta || {}, sprzedaz: W.sprzedaz || { mies: {}, dni: {} } };
   Object.keys(P).forEach(k => { delete P[k]; });
   DATA.people.forEach(p => {
     P[p.id] = p; p.dni = p.dni || {};
     MIESIACE.forEach(M => { if (!p.m[M.k]) p.m[M.k] = { d: Array(M.dni).fill(0), s: null }; });
-    const m = p.m[MIES_ROZL]; p.mZ = { d: (m.d || []).slice(), s: Object.assign({}, m.s || {}), zr: m.z || '' };
+    const m = p.m['2026-11']; p.mZ = { d: (m.d || []).slice(), s: Object.assign({}, m.s || {}), zr: m.z || '' };
   });
   SPRZ = DATA.sprzedaz && DATA.sprzedaz.mies ? DATA.sprzedaz : { mies: {}, dni: {} };
   const sd = SPRZ.mies[MIES_ROZL] && SPRZ.mies[MIES_ROZL].do; DO_SPRZ = sd ? `${+sd.slice(8)}.${+sd.slice(5, 7)}` : '';
@@ -4442,9 +4456,9 @@ function zaladuj(d, zachowaj) {
     SYNC.w[k] = (x && x.w) || 0; SYNC.js[k] = kan(x ? x.v : null);
   });
   S.wnioski = (d.wnioski || []).map(w => Object.assign({ od: null, do: null, kwota: null, raty: null, tekst: '', odp: '' }, w));
-  S.pref = {};
+  S.pref = {}; S.prefDekl = {};                                // 1.6: HR widzi też preferencje na styczeń (skrzynka HR)
   Object.keys(d.pref || {}).forEach(kk => {
-    const [m, kl] = kk.split('|'), v = d.pref[kk] || {}; if (m !== (JA.rola === 'prac' ? MIES_DEKL : MIES_PLAN)) return;   // pracownik: deklaracje na styczeń; HR: grudzień
+    const [m, kl] = kk.split('|'), v = d.pref[kk] || {}; if (JA.rola !== 'prac' && m === MIES_DEKL && v.wyslane) S.prefDekl[kl] = { kiedy: v.kiedy || null, wyslane: v.wyslane }; if (m !== (JA.rola === 'prac' ? MIES_DEKL : MIES_PLAN)) return;   // pracownik: deklaracje na styczeń; HR: grudzień
     S.pref[kl] = { kiedy: v.kiedy || null }; if (v.robocze) S.pref[kl].robocze = v.robocze; if (v.wyslane) S.pref[kl].wyslane = v.wyslane;
   });
   SYNC.pref = JA.klucz && S.pref[JA.klucz] && S.pref[JA.klucz].robocze ? kan(S.pref[JA.klucz].robocze) : null;
@@ -4455,7 +4469,9 @@ function zaladuj(d, zachowaj) {
     if (typ === 'prac') S.jezyk = ((LS.get('jezyki', {}) || {})[JA.login]) || ((S.zal[JA.klucz] || {}).jezyk) || (JA.jezyk === 'ua' ? 'ua' : 'pl');   // język pamiętany dla loginu, nie dla urządzenia
   }
   migrujZal();
-  przeliczListopad();
+  przeliczRozliczenia();
+  if (LS.get('rozlW', null) !== MIES_ROZL) { S.miesW = MIES_ROZL; S.pMies = MIES_ROZL; LS.set('rozlW', MIES_ROZL); }   // 1.6: po zmianie miesiąca rozliczeń widoki otwierają miesiąc w toku
+  ['mies', 'miesW', 'pMies'].forEach(x => { if (!mies(S[x])) S[x] = MIES_ROZL; });
   publikujKosztyZalogi();                                       // 1.4.4: koszt załogi do w.dysza.app (bez czekania)
   wczytajProwadzacych();                                        // 1.5: osoby z dostępem do Zespołu — panel sekcji (bez czekania)
   if (typ === 'prac') declGen();
@@ -4604,6 +4620,7 @@ async function startProd() {
     if (ja.rola === 'prac' && !ja.klucz) { ekranInfo('karta'); return; }
     ekranInfo('laduje');
     const d = await baza.rpc('team_dane', {});
+    ustawMiesRozl(d && d.stan);                                 // 1.6: przed wczytaj() — zapamiętany miesiąc widoku musi być na liście
     wczytaj();
     zaladuj(d);
     trasa();
@@ -4780,6 +4797,80 @@ document.addEventListener('change', e => {
     return;
   }
 });
+
+/* ───────── 1.6 · zamknięcie miesiąca: HR po wpisaniu wypłat zamyka miesiąc — rozliczenia, zaliczki i raty przechodzą na następny ─────────
+   Dokument „rozl” = { mies: miesiąc w toku, kiedy, kto, poprzedni }. Bez dokumentu: listopad. Listopad liczy plik Z + raporty dnia,
+   kolejne miesiące — raporty dnia; poprawki HR i kwoty z Wypłat wszędzie. Zamknięty miesiąc jest tylko do odczytu; ostatnio
+   zamknięty HR może otworzyć ponownie (kwoty wpisane za następny miesiąc zostają). Pracownik dostaje z dokumentu tylko „mies”. */
+function ustawMiesRozl(st) {
+  const v = st && st.rozl && st.rozl.v, m = v && /^20\d\d-(0[1-9]|1[0-2])$/.test(String(v.mies || '')) ? v.mies : '2026-11';
+  MIES_ROZL = m > '2026-11' ? m : '2026-11';
+  MIESIACE.length = 3;
+  for (let k = '2026-12'; k <= MIES_ROZL; k = nastMies(k)) MIESIACE.push({ k, n: MIES_N_PL[+k.slice(5, 7) - 1], y: +k.slice(0, 4), m: +k.slice(5, 7), dni: dniMies(k) });
+  MIESIACE.forEach(M => {
+    M.wtoku = M.k === MIES_ROZL;
+    TXT.pl.mies[M.k] = TXT.pl.mies[M.k] || M.n; TXT.ua.mies[M.k] = TXT.ua.mies[M.k] || MIES_N_UA[M.m - 1];
+    if (!MIES_PRZED[nastMies(M.k)]) MIES_PRZED[nastMies(M.k)] = M.k;
+  });
+  const i = +MIES_ROZL.slice(5, 7) - 1;
+  TXT.pl.rozl_po = `${MIES_N_PL[i]} trwa — kwota rośnie z każdym dniem pracy. Pełne rozliczenie po zamknięciu miesiąca.`;
+  TXT.ua.rozl_po = `${MIES_N_UA[i]} триває — сума зростає з кожним робочим днем. Повний розрахунок після закриття місяця.`;
+}
+const mozeZamknac = () => mozeHR() && dzisIso() >= nastMies(MIES_ROZL) + '-01';
+const mozeOtworzyc = k => mozeHR() && k >= '2026-11' && nastMies(k) === MIES_ROZL;
+const IK_ZAMEK = SVG('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>', 17);
+const IK_ZAMEK_O = SVG('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.8"/>', 17);
+function przyciskRozl(k) {
+  if (k === MIES_ROZL && mozeZamknac()) return `<button class="btn" data-a="rozlPyt" data-v="zamknij" data-test="rozl-zamknij">${IK_ZAMEK}<span>Zamknij ${esc(nazwaMiesPoz(k))}</span></button>`;
+  if (mozeOtworzyc(k)) return `<button class="btn" data-a="rozlPyt" data-v="otworz" data-test="rozl-otworz">${IK_ZAMEK_O}<span>Otwórz ${esc(nazwaMiesPoz(k))}</span></button>`;
+  return '';
+}
+function opisWyplat(k, M, edW) {
+  if (M.wtoku) {
+    const zam = edW && mozeZamknac() ? ` Po wpisaniu wypłat zamknij ${nazwaMiesPoz(k)} — rozliczenia przejdą na ${nazwaMiesPoz(nastMies(k))}.` : '';
+    return `<p class="opis">${edW ? `Miesiąc w toku — dniówki rosną z raportów dnia. Bonus, dodatek, potrącenie, przelew i gotówkę wpisujesz ołówkiem w wierszu${k === '2026-11' ? '; puste pole = kwota z pliku Z' : ''}.${esc(zam)}` : 'Miesiąc w toku — dniówki rosną z raportów dnia; kwoty wpisuje HR.'}</p>`;
+  }
+  if (k < '2026-11') return '';
+  const r = S.rozl && S.rozl.poprzedni === k && S.rozl.kiedy ? S.rozl : null;
+  return `<p class="opis">${esc(M.n)} zamknięty${r ? ` ${esc(fmtKiedy(r.kiedy))}${r.kto ? ` (${esc(r.kto)})` : ''}` : ''} — kwoty tylko do odczytu.${mozeOtworzyc(k) ? ' Jeśli trzeba coś poprawić, otwórz go ponownie.' : ''}</p>`;
+}
+function oknoRozl(co) {
+  const zam = co === 'zamknij', k = zam ? MIES_ROZL : MIES_PRZED[MIES_ROZL], nx = zam ? nastMies(MIES_ROZL) : MIES_ROZL;
+  if (!k || (zam ? !mozeZamknac() : !mozeOtworzyc(k))) return;
+  const n = nazwaMiesPoz(k), nn = nazwaMiesPoz(nx), gen = MIES_D[+nx.slice(5, 7) - 1], genK = MIES_D[+k.slice(5, 7) - 1];
+  const czeka = S.wnioski.filter(w => w.typ === 'zaliczka' && w.stan === 'nowy').length;
+  const pkt = zam ? [
+    `Kwoty za ${n} będą tylko do odczytu — wydruki i historia zostają bez zmian.`,
+    `Wypłaty, zaliczki i raty pożyczek przejdą na ${nn}; ${nn} od razu policzy się z raportów dnia od 1.${+nx.slice(5, 7)}.`,
+    `Pracownicy zobaczą zarobki z ${gen}, a limit zaliczki policzy się z dniówek ${gen}.`,
+    czeka ? `${czeka === 1 ? 'Czekającą prośbę' : 'Czekające prośby'} o zaliczkę (${czeka}) ocenisz już wobec ${gen}.` : '',
+    `Gdyby trzeba było coś poprawić, ${n} otworzysz ponownie w tym samym miejscu.`
+  ] : [
+    `Rozliczenia wrócą do ${genK} — kwoty za ${n} znów będzie można wpisywać.`,
+    `Kwoty, zaliczki i raty wpisane za ${nn} zostają zapisane i wrócą po ponownym zamknięciu.`
+  ];
+  $('#nakladka').innerHTML = `<div class="zaslona" data-a="zamknij"><aside class="szuflada" data-rozl="${co}" role="dialog" aria-modal="true" aria-labelledby="rozl-t" data-stop="1">
+    <div class="sz-g"><div><span class="etykieta">Wypłaty · ${zam ? 'zamknięcie miesiąca' : 'ponowne otwarcie'}</span><h2 id="rozl-t">${esc(zam ? `Zamknąć ${n}?` : `Otworzyć ${n} ponownie?`)}</h2></div><button class="ikbtn" data-a="zamknij" aria-label="Zamknij">${ik.x}</button></div>
+    <div class="sz-sek"><ul class="rozl-pkt">${pkt.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="sz-sek"><div class="fg"><span class="c2"></span><button class="btn c2" data-a="zamknij">Anuluj</button><button class="btn tak c2" data-a="rozlTak" data-v="${co}" data-test="rozl-tak">${zam ? 'Zamknij' : 'Otwórz'}</button></div></div>
+  </aside></div>`;
+}
+function zmienRozl(co) {
+  const zam = co === 'zamknij', k = zam ? MIES_ROZL : MIES_PRZED[MIES_ROZL];
+  if (!k || (zam ? !mozeZamknac() : !mozeOtworzyc(k))) return;
+  const nowy = zam ? nastMies(MIES_ROZL) : k, nk = MIES_N_PL[+k.slice(5, 7) - 1];
+  S.rozl = { mies: nowy, kiedy: new Date().toISOString(), kto: loginJa(), poprzedni: zam ? k : null };
+  ustawMiesRozl({ rozl: { v: S.rozl } });
+  DATA.people.forEach(p => MIESIACE.forEach(M => { if (!p.m[M.k]) p.m[M.k] = { d: Array(M.dni).fill(0), s: null }; }));
+  przeliczRozliczenia();
+  S.miesW = S.pMies = MIES_ROZL; if (!mies(S.mies)) S.mies = MIES_ROZL; LS.set('rozlW', MIES_ROZL);
+  $('#nakladka').innerHTML = '';
+  zapisz(); render();
+  publikujKosztyZalogi();
+  toast('ok', zam ? `${esc(nk)} zamknięty. Rozliczenia, zaliczki i raty liczą się od wypłaty za ${esc(nazwaMiesPoz(nowy))}.`
+    : `${esc(nk)} otwarty ponownie — kwoty za ${esc(nazwaMiesPoz(k))} znów do edycji.`);
+}
+Object.assign(A, { rozlPyt: el => oknoRozl(el.dataset.v), rozlTak: el => zmienRozl(el.dataset.v) });
 
 (function () {
   const m = LS.get('motyw', null); if (m) document.documentElement.setAttribute('data-theme', m);
