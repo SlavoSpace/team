@@ -41,7 +41,7 @@ Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — 
 Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
 Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
 
-## 1.7 · 10.12.2026 — grafik sekcji od stycznia
+## 1.7.1 · 10.12.2026 — grafik sekcji od stycznia
 
 - Harmonogram (HR Manager): przełącznik Grudzień / Styczeń. Grudzień zostaje w dotychczasowym widoku bez zmian; styczeń to grafik
   sekcji (`renderGrafikSekcji`) z zakładkami 7 sekcji: Kucharze, Pomoc, Helpdesk, Kelnerzy, Zmywak, Magazyn, Dyspozytorzy.
@@ -49,9 +49,11 @@ Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, 
   i otwiera panel dnia obok tabeli (Cofnij, Fabryka/Restauracja, rola dnia, lista wolnych: najpierw rola główna, potem dodatkowa);
   klik w pusty dzień dodaje osobę tam, gdzie brakuje ludzi. Urlop i chorobowe blokują dodanie; „nie może”, limit dni i 5+ dni z rzędu
   tylko ostrzegają (ciągi 5+ podświetlone).
-- Ręczne zmiany są przypięte (`piny`): „Generuj grafik sekcji” uzupełnia tylko luki, „Wyczyść ręczne zmiany” wraca do propozycji generatora.
-  Generator dostaje dni stałe (`fix`), dni zablokowane (`blok`) i dni w innych sekcjach (`juz`, liczą się do limitu); bez tych opcji
-  liczy jak dotąd — grudzień daje identyczny wynik. Braki obsady rozkładają się na dni (tylko dni dodane w tym przebiegu).
+- Ręczne zmiany są przypięte (`piny`). „Generuj grafik sekcji” zostawia je bez zmian, wcześniej ułożone dni bierze jako ciepły start
+  (zostają, jeśli nadal pasują — nowe „nie mogę” albo urlop je zdejmują) i uzupełnia luki; „Wyczyść ręczne zmiany” wraca do propozycji
+  generatora. Generator dostaje dni stałe (`fix`), dni zablokowane (`blok`) i dni w innych sekcjach (`juz`, liczą się do limitu); bez tych
+  opcji liczy jak dotąd — grudzień daje identyczny wynik. Braki obsady rozkładają się na dni (tylko dni dodane w tym przebiegu).
+- Karta „Przed publikacją”: braki obsady, dni bez szefa, dni sprzeczne z urlopem lub „nie może” (ostrzeżenie także na komórce).
 - Szef Kucharz w każdym miejscu, w którym pracują kucharze (osoba z tą rolą, najmniej dni szefa); inni szefowie — z obsady ręcznej.
   Osoby z rolą dodatkową biorą generatory innych sekcji dopiero po grafiku ich sekcji domowej i tylko w wolne dni. Helpdesk: dyżur Social Media.
 - Karta dnia (klik w dzień nad tabelą): tryb dla wszystkich sekcji — prognoza (z zamówień ze stycznia 2026), zwykły, ręcznie, zamknięty;
