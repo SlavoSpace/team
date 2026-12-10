@@ -41,6 +41,26 @@ Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — 
 Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
 Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
 
+## 1.7 · 10.12.2026 — grafik sekcji od stycznia
+
+- Harmonogram (HR Manager): przełącznik Grudzień / Styczeń. Grudzień zostaje w dotychczasowym widoku bez zmian; styczeń to grafik
+  sekcji (`renderGrafikSekcji`) z zakładkami 7 sekcji: Kucharze, Pomoc, Helpdesk, Kelnerzy, Zmywak, Magazyn, Dyspozytorzy.
+- Siatka osoba × dzień: wiersze „jest / potrzeba” dla Fabryki i Restauracji oraz szef dnia; klik w dzień osoby zdejmuje ją z grafiku
+  i otwiera panel dnia obok tabeli (Cofnij, Fabryka/Restauracja, rola dnia, lista wolnych: najpierw rola główna, potem dodatkowa);
+  klik w pusty dzień dodaje osobę tam, gdzie brakuje ludzi. Urlop i chorobowe blokują dodanie; „nie może”, limit dni i 5+ dni z rzędu
+  tylko ostrzegają (ciągi 5+ podświetlone).
+- Ręczne zmiany są przypięte (`piny`): „Generuj grafik sekcji” uzupełnia tylko luki, „Wyczyść ręczne zmiany” wraca do propozycji generatora.
+  Generator dostaje dni stałe (`fix`), dni zablokowane (`blok`) i dni w innych sekcjach (`juz`, liczą się do limitu); bez tych opcji
+  liczy jak dotąd — grudzień daje identyczny wynik. Braki obsady rozkładają się na dni (tylko dni dodane w tym przebiegu).
+- Szef Kucharz w każdym miejscu, w którym pracują kucharze (osoba z tą rolą, najmniej dni szefa); inni szefowie — z obsady ręcznej.
+  Osoby z rolą dodatkową biorą generatory innych sekcji dopiero po grafiku ich sekcji domowej i tylko w wolne dni. Helpdesk: dyżur Social Media.
+- Karta dnia (klik w dzień nad tabelą): tryb dla wszystkich sekcji — prognoza (z zamówień ze stycznia 2026), zwykły, ręcznie, zamknięty;
+  „Ręcznie” = obsada wpisana dla każdej roli i miejsca (szef liczy się do obsady swojej roli); „Skąd ta liczba”.
+- Baza (migracja `team_17_grafik`): tabela `team_grafik` (miesiąc × sekcja; `_` = tryby dni, `#cfg` = prognoza i profil tygodnia
+  przeliczony na nowe role), `team_grafik_dane` (HR, Zarząd, HR Grafik) i `team_grafik_zapisz` (HR — wszystko; prowadzący sekcję —
+  tylko swoją; wersje i konflikty jak w `team_stan_zapisz`, wpis w dzienniku). Dane w repo: brak — tylko kod.
+- Następna wersja (15.12): publikacja sekcji, widok HR Grafik i pracownika.
+
 ## 1.6 · 9.12.2026 — zamknięcie miesiąca w Wypłatach
 
 - HR Manager po wpisaniu wypłat zamyka miesiąc przyciskiem „Zamknij listopad” (Wypłaty, widoczny od 1. dnia następnego miesiąca,

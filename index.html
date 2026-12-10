@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.6 · 2026-12-09">
+<meta name="team-wersja" content="1.7 · 2026-12-10">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -106,6 +106,43 @@ main{max-width:1440px;margin:0 auto;padding:22px max(20px,env(safe-area-inset-ri
 .wyp-tyt{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:4px}
 .druk-p{display:flex;flex-wrap:wrap;gap:8px}
 .rozl-pkt{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+.gl-prawo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg.sek-tab{display:flex;width:100%;margin:2px 0 14px}
+.seg.sek-tab button{flex:1 1 0;justify-content:center}
+.seg.sek-tab small{margin-left:6px;color:var(--zaduzo);font-weight:800}
+.gs-uklad{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.gs-uklad.z-panelem{grid-template-columns:minmax(0,1fr) 330px}
+.gs-panel{position:sticky;top:12px;border:1px solid var(--ramka);border-radius:16px;background:var(--pow);padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.gs-panel h3{font-size:18px;margin:2px 0 0}
+.gs-panel .sz-g{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gs-akcje{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gs-wolni{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.gs-wolni .w{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:13px}
+.gs-wolni .w .uw-t{grid-column:1/-1;margin-top:-3px}
+.gs-wolni .btn.mini{min-width:36px;padding:0 8px}
+.uw-t{color:var(--zaduzo);font-weight:700}
+.sia.gs .gk{display:grid;place-items:center;width:100%;height:100%;min-height:30px}
+.sia.gs thead th.c button{display:block;width:100%;height:100%;padding:4px 0}
+.sia.gs thead th.reczny .dn::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--har);margin-left:2px;vertical-align:super}
+.sia.gs tr.pot td{font-size:11.5px;font-weight:700;color:var(--tekst2);font-variant-numeric:tabular-nums}
+.sia.gs tr.pot td.os{font-weight:600}
+.sia.gs tr.pot td.luka{color:var(--zaduzo);font-weight:800}
+.sia.gs .jp{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.sia.gs .jp i{font-style:normal;font-weight:600;font-size:10px;color:var(--tekst3)}
+.sia.gs td.luka .jp b{color:var(--zaduzo)}
+.sia.gs td.ciag{background:color-mix(in srgb,var(--zaduzo) 10%,transparent)}
+.sia.gs td.wybr{box-shadow:inset 0 0 0 2px var(--har)}
+.sia.gs .os-ro{display:block;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--tekst2)}
+.sia.gs .os-ro b{color:var(--tekst)}
+.k.sz{box-shadow:inset 0 0 0 2px currentColor}
+.k.uw{outline:2px solid var(--zaduzo);outline-offset:1px}
+.k.inna{background:var(--pow3);color:var(--tekst3);font-weight:700}
+.legenda .ciag-l{padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--zaduzo) 10%,transparent)}
+.gs-luki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gs-luki p{margin:4px 0 0;font-size:13px;color:var(--tekst2);line-height:1.6}
+.krok.krok-m{padding:2px}
+.krok.krok-m button{width:28px;height:28px;font-size:16px}
+.krok.krok-m b{min-width:26px;font-size:14px}
 .btn:disabled{opacity:.6;cursor:default}
 .karta-gl .opis{font-size:13.5px;color:var(--tekst2);max-width:70ch;margin-top:5px}
 .przyciski{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1239,6 +1276,7 @@ select.sel,.wn .akcje input{font-size:16px}
   }
 
   function demandOf(DATA, day) {
+    if (day.zap) { var zr = {}; Object.keys(day.zap).forEach(function (k) { if (day.zap[k] > 0 && DATA.prof[k]) zr[k] = day.zap[k]; }); return zr; }   // 1.7: obsada ręczna dnia
     var out = {};
     Object.keys(DATA.prof).forEach(function (key) {
       var parts = key.split('|'), role = parts[0], loc = parts[1];
@@ -1283,7 +1321,7 @@ select.sel,.wn .akcje input{font-size:16px}
       var tot = p.lok.F + p.lok.R;
       return { p: p, id: p.id, rola: p.rola, el: eligibility(DATA, p, dc.lok), off: dc.off || {}, dmax: (dc.max == null ? null : dc.max), want: dc.want || {}, lpref: dc.loc || null,
         dod: dc.dod || [], locs: dc.lok ? { F: !!dc.lok.F, R: !!dc.lok.R } : { F: tot === 0 || p.lok.F > 0, R: tot === 0 || p.lok.R > 0 }, dn: dc.dn || p.dn, rates: dc.rates || {}, smOk: !!dc.sm, smRate: dc.smRate || 0,
-        a: 0, we: 0, by: {}, F: 0, R: 0, alt: {}, sm: {}, smN: 0 };
+        a: 0, we: 0, by: {}, F: 0, R: 0, alt: {}, sm: {}, smN: 0, blk: (opts.blok && opts.blok[p.id]) || {}, fix: {} };   // 1.7: blk = dni zajęte / zdjęte ręcznie, fix = dni stałe
     });
     var byRole = {}; ROLE_ORDER.forEach(function (r) { byRole[r] = []; });
     people.forEach(function (x) { (byRole[x.rola] = byRole[x.rola] || []).push(x); });
@@ -1303,10 +1341,11 @@ select.sel,.wn .akcje input{font-size:16px}
     /* 2. Pojemność osoby */
     people.forEach(function (x) {
       var open = 0;
-      for (var i = 0; i < N; i++) if (days[i].mode !== 'closed' && !x.off[days[i].d]) open++;
+      for (var i = 0; i < N; i++) if (days[i].mode !== 'closed' && !x.off[days[i].d] && !x.blk[i]) open++;
       var lim = opts.limitMode === 'historia' ? Math.min(maxMonth, Math.max(1, x.p.hmax)) : maxMonth;
       var src = opts.limitMode === 'historia' && x.p.hmax < maxMonth ? 'historia' : 'limit';
       if (x.dmax != null) { lim = Math.min(maxMonth, x.dmax); src = 'deklaracja'; }
+      if (opts.juz && opts.juz[x.id]) lim = Math.max(0, lim - opts.juz[x.id]);   // 1.7: dni w innych sekcjach liczą się do limitu
       var streakCap = open - Math.floor(open / (maxStreak + 1));
       x.cap = Math.max(0, Math.min(lim, open, streakCap));
       x.capSrc = x.cap === open && open < lim ? 'dostępność' : src;
@@ -1347,7 +1386,7 @@ select.sel,.wn .akcje input{font-size:16px}
     }
     function canTake(x, i, loc) {
       var d = days[i];
-      if (x.el[loc] == null || x.off[d.d] || x.by[i] || x.a >= x.cap) return false;
+      if (x.el[loc] == null || x.off[d.d] || x.by[i] || x.blk[i] || x.a >= x.cap) return false;
       if (runLen(x, i) > maxStreak) return false;
       return true;
     }
@@ -1372,6 +1411,17 @@ select.sel,.wn .akcje input{font-size:16px}
       delete x.by[i]; x.a--; x[loc]--; if (days[i].wd >= 4) x.we--;
       var arr = asg[i][x.rola + '|' + loc]; arr.splice(arr.indexOf(x.id), 1);
     }
+    /* 1.7: dni stałe (grafik sekcji): wpisy ręczne i już ułożone dni zostają — generator tylko dopełnia luki */
+    if (opts.fix) people.forEach(function (x) {
+      var f = opts.fix[x.id]; if (!f) return;
+      Object.keys(f).forEach(function (si) {
+        var i = +si, c = f[si], loc = c && c.loc;
+        if (!(i >= 0 && i < N) || (loc !== 'F' && loc !== 'R') || x.by[i] || days[i].mode === 'closed') return;
+        var r = c.rola || x.rola;
+        x.by[i] = loc; x.a++; x[loc]++; if (days[i].wd >= 4) x.we++; if (r !== x.rola) x.alt[i] = r; x.fix[i] = true;
+        (asg[i][r + '|' + loc] = asg[i][r + '|' + loc] || []).push(x.id);
+      });
+    });
     /* ciepły start: po zmianie deklaracji zostawiamy wszystko, co nadal pasuje — grafik zmienia się punktowo */
     if (opts.prev) {
       for (var pi = 0; pi < N; pi++) {
@@ -1408,7 +1458,7 @@ select.sel,.wn .akcje input{font-size:16px}
     function tryDirect(xo, xu) {
       var bestI = -1, bestV = -1e9;
       for (var i = 0; i < N; i++) {
-        var loc = xo.by[i]; if (!loc || !canTake(xu, i, loc)) continue;
+        var loc = xo.by[i]; if (!loc || xo.fix[i] || !canTake(xu, i, loc)) continue;
         var v = (xu.p.hab[days[i].wd] || 0) + xu.el[loc] - 0.5 * (xo.p.hab[days[i].wd] || 0) + (xu.want[days[i].d] ? 0.9 : 0) - (xo.want[days[i].d] ? 0.9 : 0);
         if (v > bestV) { bestV = v; bestI = i; }
       }
@@ -1417,12 +1467,12 @@ select.sel,.wn .akcje input{font-size:16px}
     }
     function tryChain(xo, xu, mem) {
       for (var i = 0; i < N; i++) {
-        var l1 = xo.by[i]; if (!l1) continue;
+        var l1 = xo.by[i]; if (!l1 || xo.fix[i]) continue;
         var l2 = l1 === 'F' ? 'R' : 'F';
-        if (xu.el[l2] == null || xu.off[days[i].d] || xu.by[i] || xu.a >= xu.cap || runLen(xu, i) > maxStreak) continue;
+        if (xu.el[l2] == null || xu.off[days[i].d] || xu.by[i] || xu.blk[i] || xu.a >= xu.cap || runLen(xu, i) > maxStreak) continue;
         for (var q = 0; q < mem.length; q++) {
           var k = mem[q];
-          if (k === xo || k === xu || k.by[i] !== l2 || k.el[l1] == null) continue;
+          if (k === xo || k === xu || k.by[i] !== l2 || k.el[l1] == null || k.fix[i]) continue;
           unplace(xo, i); unplace(k, i); place(k, i, l1); place(xu, i, l2); return true;
         }
       }
@@ -1465,7 +1515,7 @@ select.sel,.wn .akcje input{font-size:16px}
           var best = null, bs = -1e9;
           people.forEach(function (x) {
             if (x.rola === r || x.dod.indexOf(r) < 0 || !x.locs[loc]) return;
-            if (x.off[dd.d] || x.by[ai] || x.a >= x.cap || runLen(x, ai) > maxStreak) return;
+            if (x.off[dd.d] || x.by[ai] || x.blk[ai] || x.a >= x.cap || runLen(x, ai) > maxStreak) return;
             var s = -(x.a / Math.max(1, x.t)) + 0.5 * (x.p.hab[dd.wd] || 0) + 0.02 * rand() - (x.rola === 'Zarząd' ? 3 : 0); // zarząd na końcu kolejki
             if (s > bs) { bs = s; best = x; }
           });
@@ -2093,6 +2143,7 @@ function opcjaSM() {
   return `<div class="pole c6"><span class="etykieta" id="o-sm">Dyżur Social Media</span><div class="seg" role="group" aria-labelledby="o-sm"><button data-a="smDz" data-v="0" aria-pressed="${!S.smDzien}">Bez dyżuru</button><button data-a="smDz" data-v="1" aria-pressed="${S.smDzien === 1}">1 osoba dziennie</button></div><span class="mala">${n ? `${n} ${odm(n, 'osoba', 'osoby', 'osób')} z rolą Social Media · dyżur krąży po równo, dopłata za dzień` : 'Nikt nie ma jeszcze tej roli — dodaj ją w karcie osoby w Załodze.'}</span></div>`;
 }
 function renderHarmonogram() {
+  if (S.mPlan === MIES_SEK && mozeGrafikSek()) return renderGrafikSekcji();   // 1.7: styczeń — grafik sekcji
   const di = decInfo();
   if (!S.dymek) S.dymek = dymekGotowe(true);
   const d = S.dymek, st = stanPubl();
@@ -2111,7 +2162,7 @@ function renderHarmonogram() {
       <div class="karta ster">
         <div class="karta-gl"><div><span class="etykieta">Harmonogram · przyszły miesiąc</span>
           <h1>Grudzień 2026</h1>
-          <p class="pod">${R().persons.length} osób · ${di.prac} dni pracy · ${zamkT} · Sylwester w czwartek</p></div>${st.pill}</div>
+          <p class="pod">${R().persons.length} osób · ${di.prac} dni pracy · ${zamkT} · Sylwester w czwartek</p></div><div class="gl-prawo">${przelPlan()}${st.pill}</div></div>
         ${wierszInfo()}
         <div class="fg">${opcje}</div>
         <div class="fg">
@@ -4473,6 +4524,7 @@ function zaladuj(d, zachowaj) {
   if (LS.get('rozlW', null) !== MIES_ROZL) { S.miesW = MIES_ROZL; S.pMies = MIES_ROZL; LS.set('rozlW', MIES_ROZL); }   // 1.6: po zmianie miesiąca rozliczeń widoki otwierają miesiąc w toku
   ['mies', 'miesW', 'pMies'].forEach(x => { if (!mies(S[x])) S[x] = MIES_ROZL; });
   publikujKosztyZalogi();                                       // 1.4.4: koszt załogi do w.dysza.app (bez czekania)
+  wczytajGrafik();                                              // 1.7: grafik sekcji od stycznia (HR, bez czekania)
   wczytajProwadzacych();                                        // 1.5: osoby z dostępem do Zespołu — panel sekcji (bez czekania)
   if (typ === 'prac') declGen();
   else { const prev = PLANY_SERWER ? planyNaPrev(PLANY_SERWER) : null; uruchom(!prev, prev); }
@@ -4871,6 +4923,537 @@ function zmienRozl(co) {
     : `${esc(nk)} otwarty ponownie — kwoty za ${esc(nazwaMiesPoz(k))} znów do edycji.`);
 }
 Object.assign(A, { rozlPyt: el => oknoRozl(el.dataset.v), rozlTak: el => zmienRozl(el.dataset.v) });
+
+/* ───────── 1.7 · grafik sekcji (od stycznia 2027): zapotrzebowanie ręczne, generator sekcji, edycja kliknięciem ─────────
+   Dane w tabeli team_grafik (funkcje team_grafik_dane / team_grafik_zapisz): wiersz na sekcję { plany, rola, piny, zap, gen },
+   '_' = tryby dni miesiąca, '#cfg' = prognoza i profil tygodnia przeliczony na nowe role (z migracji).
+   plany[id] = 31 znaków F / R / . ; rola[id][d] = rola dnia (szef albo rola dodatkowa); piny[id][d] = ręczna zmiana (F, R, „-” zdjęty).
+   Grudzień zostaje w starym Harmonogramie bez zmian (S.mPlan przełącza miesiąc). */
+const MIES_SEK = '2027-01';
+const GR = { rows: {}, wczytano: false, laduje: false, brudne: new Set(), timer: null, wysyla: false, cofnij: [], panel: null, blad: '', zapisy: 0 };
+const SEK_I = { kucharze: 1, pomoc: 2, helpdesk: 3, kelnerzy: 4, zmywak: 5, magazyn: 6, dyspozytorzy: 7 };
+const mozeGrafikSek = () => mozeHR();
+const sekcjaK = k => SEKCJE.find(s => s.k === k);
+const bazoweSek = sek => sek.role.filter(r => !SZEF_ROLE.includes(r) && r !== 'Social Media');
+const grRow = s => ((GR.rows[MIES_SEK] || {})[s]) || null;
+const grV = s => (grRow(s) || {}).v || {};
+const grCfg = () => grV('#cfg');
+function grSekV(s) {
+  const m = GR.rows[MIES_SEK] = GR.rows[MIES_SEK] || {};
+  if (!m[s]) m[s] = { v: {}, w: null };
+  const v = m[s].v; v.plany = v.plany || {}; v.rola = v.rola || {}; v.piny = v.piny || {}; if (s !== '_') v.zap = v.zap || {};
+  return v;
+}
+const trybSty = d => ((grV('_').tryby || {})[d]) || 'auto';
+function dzienGen(x) {
+  const t = trybSty(x.d), mode = t === 'closed' || (t === 'auto' && x.mode === 'closed') ? 'closed' : t === 'normal' ? 'normal' : 'forecast';
+  return { d: x.d, wd: x.wd, mode, mF: x.mF, mR: x.mR };
+}
+const zamkSty = x => dzienGen(x).mode === 'closed';
+function profSek(sk) {
+  const p = grCfg().prof || {}, b = bazoweSek(sekcjaK(sk)), o = {};
+  Object.keys(p).forEach(k => { if (b.includes(k.split('|')[0])) o[k] = p[k]; });
+  return o;
+}
+function zapDomyslny(sk, x) { const g = dzienGen(x); return g.mode === 'closed' ? {} : Generator.demandOf({ prof: profSek(sk) }, g); }
+function zapDnia(sk, x) {                                   // potrzeba (klucze ról bazowych; szef liczy się do swojej roli)
+  if (zamkSty(x)) return {};
+  const z = trybSty(x.d) === 'reczny' && (grV(sk).zap || {})[x.d];
+  if (!z) return zapDomyslny(sk, x);
+  const sek = sekcjaK(sk), b = bazoweSek(sek), o = {};
+  Object.keys(z).forEach(k => { const [r, l] = k.split('|'), rb = r === sek.szef ? b[0] : r; if (+z[k] > 0) o[rb + '|' + l] = (o[rb + '|' + l] || 0) + (+z[k]); });
+  return o;
+}
+function szefPotrzebny(sk, x, loc) {
+  const sek = sekcjaK(sk); if (!sek.szef || zamkSty(x)) return 0;
+  const z = trybSty(x.d) === 'reczny' && (grV(sk).zap || {})[x.d];
+  if (z) return +z[sek.szef + '|' + loc] || 0;
+  return sk === 'kucharze' && (zapDnia(sk, x)['Kucharz|' + loc] || 0) > 0 ? 1 : 0;   // kuchnia: Szef Kucharz w każdym miejscu z kucharzami
+}
+function tabelaZapDomyslna(sk, x) {                       // wiersze tabeli „Ręcznie”: szef osobno, reszta roli bez szefa
+  const sek = sekcjaK(sk), b = bazoweSek(sek), z = zapDomyslny(sk, x), o = {};
+  ['F', 'R'].forEach(l => {
+    b.forEach(r => { if (profSek(sk)[r + '|' + l]) o[r + '|' + l] = z[r + '|' + l] || 0; });
+    if (sek.szef && profSek(sk)[b[0] + '|' + l]) { const s = sk === 'kucharze' && (o[b[0] + '|' + l] || 0) > 0 ? 1 : 0; o[sek.szef + '|' + l] = s; o[b[0] + '|' + l] = Math.max(0, (o[b[0] + '|' + l] || 0) - s); }
+  });
+  return o;
+}
+/* osoby: sekcja domowa z roli głównej; z innych sekcji — osoby z rolą tej sekcji jako dodatkową */
+function aktywniSek() { return DATA.people.filter(p => S.include[p.id] === true || (S.include[p.id] !== false && p.akt)); }
+function domSekcja(p) { if (p.rola === 'Zarząd') return null; const s = sekcjaRoli(glownaRoli(p)); return s ? s.k : null; }   // zarząd: tylko zastępstwa
+function rolaWSekcji(p, sek) {
+  const b = bazoweSek(sek), g = glownaRoli(p);
+  if (b.includes(g)) return g;
+  if (g === sek.szef) return b[0];
+  return (p.role || []).find(r => b.includes(r)) || b[0];
+}
+function osobySekcji(sk) {
+  const sek = sekcjaK(sk), b = bazoweSek(sek), dom = [], dod = [];
+  aktywniSek().forEach(p => { if (domSekcja(p) === sk) dom.push(p); else if ((p.role || []).some(r => b.includes(r))) dod.push(p); });
+  const srt = (a, c) => a.sur.localeCompare(c.sur, 'pl') || a.im.localeCompare(c.im, 'pl');
+  return { dom: dom.sort(srt), dod: dod.sort(srt) };
+}
+const mozeSzef = (id, sek) => !!sek.szef && (P[id].role || []).includes(sek.szef);
+const kom = (sk, id, d) => { const c = ((grV(sk).plany || {})[id] || '')[d - 1]; return c === 'F' || c === 'R' ? c : ''; };
+function gdzie(id, d, bez) { for (const s of SEKCJE) { if (s.k === bez) continue; const c = kom(s.k, id, d); if (c) return { sk: s.k, loc: c }; } return null; }
+const pracuje = (id, d) => !!gdzie(id, d, null);
+const zmianyOsoby = id => { const N = (grCfg().dni || []).length; let n = 0; for (let d = 1; d <= N; d++) if (pracuje(id, d)) n++; return n; };
+const limitOsoby = id => { const w = (S.prefDekl[id] || {}).wyslane; if (w && w.max != null) return Math.min(S.maxMonth, w.max); return S.limitMode === 'historia' ? Math.min(S.maxMonth, Math.max(1, P[id].hmax || S.maxMonth)) : S.maxMonth; };   // jak w generatorze
+function ciagZ(id, d) { let n = 1, k; const N = (grCfg().dni || []).length; for (k = d - 1; k >= 1 && pracuje(id, k); k--) n++; for (k = d + 1; k <= N && pracuje(id, k); k++) n++; return n; }
+function urlopSty(id, d) {
+  const iso = `${MIES_SEK}-${pad2(d)}`, w = S.wnioski.find(x => x.osoba === id && x.stan === 'przyjety' && (x.typ === 'urlop' || x.typ === 'choroba') && dniZakres(x.od, x.do).includes(iso));
+  return w ? w.typ : '';
+}
+const niemoze = (id, d) => { const w = (S.prefDekl[id] || {}).wyslane; return !!(w && (w.off || []).includes(d)); };
+function uwagi(id, d, dodaje) {                           // ostrzeżenia przy dodaniu (nie blokują)
+  const o = [];
+  if (niemoze(id, d)) o.push('nie może tego dnia (preferencje)');
+  const n = zmianyOsoby(id) + (dodaje ? 1 : 0), lim = limitOsoby(id);
+  if (n > lim) o.push(`ponad limit dni (${n} z ${lim})`);
+  const c = dodaje ? (() => { let k, x = 1; const N = (grCfg().dni || []).length; for (k = d - 1; k >= 1 && pracuje(id, k); k--) x++; for (k = d + 1; k <= N && pracuje(id, k); k++) x++; return x; })() : (pracuje(id, d) ? ciagZ(id, d) : 0);
+  if (c >= 5) o.push(`${c}. dzień z rzędu`);
+  return o;
+}
+function setKom(sk, id, d, c) {
+  const v = grSekV(sk), N = (grCfg().dni || []).length;
+  const s = ((v.plany[id] || '').padEnd(N, '.')).split('');
+  s[d - 1] = c === 'F' || c === 'R' ? c : '.';
+  const t = s.join('');
+  if (/[FR]/.test(t)) v.plany[id] = t; else delete v.plany[id];
+  if (!(c === 'F' || c === 'R') && v.rola[id]) { delete v.rola[id][d]; if (!Object.keys(v.rola[id]).length) delete v.rola[id]; }
+  if (!(c === 'F' || c === 'R') && v.sm && v.sm[id]) { delete v.sm[id][d]; if (!Object.keys(v.sm[id]).length) delete v.sm[id]; }
+}
+const pin = (sk, id, d, c) => { const v = grSekV(sk); (v.piny[id] = v.piny[id] || {})[d] = c; };
+const maSM = id => (P[id].role || []).includes('Social Media');
+const smDnia = (sk, id, d) => !!(((grV(sk).sm || {})[id] || {})[d]);
+function rozdajSM(sk) {                                    // jak w grudniu: dyżur Social Media rotacyjnie wśród pracujących z tą rolą
+  if (sk !== 'helpdesk') return;
+  const v = grSekV(sk), cfg = grCfg(), ile = {};
+  v.sm = v.sm || {};
+  Object.keys(v.sm).forEach(id => { Object.keys(v.sm[id]).forEach(d => { if (kom(sk, id, +d) === '') delete v.sm[id][d]; }); if (!Object.keys(v.sm[id]).length) delete v.sm[id]; else ile[id] = Object.keys(v.sm[id]).length; });
+  if (!(S.smDzien > 0)) return;
+  cfg.dni.forEach(x => {
+    if (zamkSty(x)) return;
+    const prac = Object.keys(v.plany).filter(id => P[id] && maSM(id) && v.plany[id][x.d - 1] !== '.');
+    let jest = prac.filter(id => smDnia(sk, id, x.d)).length;
+    const kand = prac.filter(id => !smDnia(sk, id, x.d)).sort((a, c) => (ile[a] || 0) - (ile[c] || 0) || (v.plany[c][x.d - 1] === 'F') - (v.plany[a][x.d - 1] === 'F'));
+    while (jest < S.smDzien && kand.length) { const id = kand.shift(); (v.sm[id] = v.sm[id] || {})[x.d] = 1; ile[id] = (ile[id] || 0) + 1; jest++; }
+  });
+}
+function generujSekcje(sk, swiezo) {
+  const sek = sekcjaK(sk), cfg = grCfg(), b = bazoweSek(sek), N = cfg.dni.length, v = grSekV(sk);
+  if (swiezo) { v.plany = {}; v.rola = {}; v.piny = {}; v.sm = {}; }
+  const { dom, dod } = osobySekcji(sk);
+  const dodOk = dod.filter(p => { const hs = domSekcja(p); return !hs || !!grV(hs).gen; });   // spec. 10.3: najpierw sekcja główna
+  const ludzie = [...dom, ...dodOk], domIds = new Set(dom.map(p => p.id)), iso = `${MIES_SEK}-01`;
+  const people = ludzie.map(p => Object.assign({}, p, { rola: domIds.has(p.id) ? rolaWSekcji(p, sek) : p.rola === 'Zarząd' ? 'Zarząd' : glownaRoli(p) }));
+  const decl = {}, fix = {}, blok = {}, juz = {}, include = {};
+  ludzie.forEach(p => {
+    const id = p.id, d0 = decl[id] = { off: {}, want: {}, max: null, loc: null }, w = (S.prefDekl[id] || {}).wyslane, z = S.zal[id];
+    include[id] = true;
+    if (w) { (w.off || []).forEach(x => { d0.off[x] = true; }); (w.want || []).forEach(x => { d0.want[x] = true; }); if (w.max != null) d0.max = w.max; if (w.loc) d0.loc = w.loc; }
+    for (let d = 1; d <= N; d++) if (urlopSty(id, d)) d0.off[d] = true;
+    if (z && z.lok) d0.lok = { F: !!z.lok.F, R: !!z.lok.R };
+    const rs = rolaWSekcji(p, sek);
+    d0.dod = (p.role || []).filter(r => b.includes(r) && (!domIds.has(id) || r !== rs));
+    d0.rates = {}; d0.dod.forEach(r => { d0.rates[r] = dniowkaRoli(id, r, iso); });
+    d0.dn = dniowkaRoli(id, domIds.has(id) ? rs : glownaRoli(p), iso);
+    const pl = v.plany[id] || '', pn = v.piny[id] || {};
+    for (let d = 1; d <= N; d++) {
+      const i = d - 1;
+      if (gdzie(id, d, sk)) { (blok[id] = blok[id] || {})[i] = true; juz[id] = (juz[id] || 0) + 1; continue; }
+      if (pn[d] === '-') { (blok[id] = blok[id] || {})[i] = true; continue; }
+      const c = pl[i];
+      if (c === 'F' || c === 'R') { const rd = (v.rola[id] || {})[d]; (fix[id] = fix[id] || {})[i] = { loc: c, rola: domIds.has(id) ? rs : (rd && b.includes(rd) ? rd : (d0.dod[0] || rs)) }; }
+    }
+  });
+  const przed = JSON.parse(JSON.stringify(v.plany));
+  const days = cfg.dni.map(x => { const g = dzienGen(x); if (g.mode !== 'closed' && trybSty(x.d) === 'reczny' && (v.zap || {})[x.d]) g.zap = zapDnia(sk, x); return g; });
+  const res = Generator.generate({ people, prof: profSek(sk) }, { year: +MIES_SEK.slice(0, 4), month: +MIES_SEK.slice(5, 7), days, fair: S.fair, limitMode: S.limitMode,
+    maxStreak: S.maxStreak, maxMonth: S.maxMonth, decl, include, seed: (S.seed || 7) + SEK_I[sk], fix, blok, juz, smDaily: 0 });
+  res.persons.forEach(x => {
+    const id = x.id; let s = '';
+    for (let i = 0; i < N; i++) { const c = x.plan[i]; s += c === 'F' || c === 'R' ? c : '.'; }
+    if (/[FR]/.test(s)) v.plany[id] = s; else delete v.plany[id];
+    const rr = v.rola[id] || {};
+    Object.keys(rr).forEach(d => { if (s[d - 1] === '.') delete rr[d]; });
+    Object.keys(x.alt || {}).forEach(i => { const d = +i + 1; if (s[i] !== '.' && !rr[d]) rr[d] = x.alt[i]; });
+    if (Object.keys(rr).length) v.rola[id] = rr; else delete v.rola[id];
+  });
+  wyrownajBraki(sk, przed);
+  wyznaczSzefow(sk);
+  rozdajSM(sk);
+  v.gen = new Date().toISOString();
+}
+function rolaKom(sk, sek, id, d) {                         // rola bazowa, do której liczy się komórka (szef liczy się do swojej roli)
+  const rd = ((grV(sk).rola || {})[id] || {})[d], b = bazoweSek(sek);
+  if (rd && rd === sek.szef) return b[0];
+  if (rd && b.includes(rd)) return rd;
+  return domSekcja(P[id]) === sk ? rolaWSekcji(P[id], sek) : null;
+}
+function wyrownajBraki(sk, przed) {                        // braki rozkładamy na dni: żaden dzień nie zostaje pusty, gdy inny ma komplet
+  const v = grSekV(sk), sek = sekcjaK(sk), cfg = grCfg(), N = cfg.dni.length, ms = S.maxStreak || 6;
+  const otwarte = cfg.dni.filter(x => !zamkSty(x));
+  const potrzeby = {}; otwarte.forEach(x => { potrzeby[x.d] = zapDnia(sk, x); });
+  const klucze = [...new Set(otwarte.flatMap(x => Object.keys(potrzeby[x.d])))];
+  const ciagOk = (s0) => !new RegExp(`[FR]{${ms + 1}}`).test(s0);
+  klucze.forEach(k => {
+    const [rk, loc] = k.split('|'), utkniete = new Set();
+    for (let it = 0; it < 400; it++) {
+      const st = otwarte.map(x => ({ d: x.d, need: potrzeby[x.d][k] || 0, have: Object.keys(v.plany).filter(id => v.plany[id][x.d - 1] === loc && rolaKom(sk, sek, id, x.d) === rk).length })).filter(q => q.need > 0);
+      const ratio = q => q.have / q.need;
+      const B = st.filter(q => q.have < q.need && !utkniete.has(q.d)).sort((a, c) => ratio(a) - ratio(c) || a.d - c.d)[0];
+      if (!B) break;
+      const dawcy = st.filter(q => q.d !== B.d && (q.have - 1) / q.need > ratio(B) + 1e-9).sort((a, c) => ratio(c) - ratio(a) || a.d - c.d);
+      let ok = false;
+      for (const A of dawcy) {
+        const ids = Object.keys(v.plany).filter(id => {
+          const pl = v.plany[id], pn = v.piny[id] || {};
+          if (pl[A.d - 1] !== loc || pn[A.d] || ((v.rola[id] || {})[A.d]) || ((przed[id] || '')[A.d - 1] || '.') !== '.') return false;   // tylko dni dodane teraz, bez ręcznych
+          if (domSekcja(P[id]) !== sk || rolaWSekcji(P[id], sek) !== rk) return false;
+          if (pl[B.d - 1] !== '.' || pn[B.d] === '-' || gdzie(id, B.d, sk) || urlopSty(id, B.d) || niemoze(id, B.d)) return false;
+          const t = pl.split(''); t[A.d - 1] = '.'; t[B.d - 1] = loc;
+          return ciagOk(t.join(''));
+        }).sort((a, c) => ((P[c].hab || [])[cfg.dni[B.d - 1].wd] || 0) - ((P[a].hab || [])[cfg.dni[B.d - 1].wd] || 0));
+        if (!ids.length) continue;
+        const id = ids[0], t = v.plany[id].split(''); t[A.d - 1] = '.'; t[B.d - 1] = loc; v.plany[id] = t.join('');
+        ok = true; break;
+      }
+      if (!ok) utkniete.add(B.d);
+    }
+  });
+}
+function wyznaczSzefow(sk) {
+  const sek = sekcjaK(sk); if (!sek.szef) return;
+  const v = grSekV(sk), cfg = grCfg(), ile = {};
+  Object.keys(v.rola).forEach(id => Object.values(v.rola[id]).forEach(r => { if (r === sek.szef) ile[id] = (ile[id] || 0) + 1; }));
+  cfg.dni.forEach(x => ['F', 'R'].forEach(loc => {
+    const need = szefPotrzebny(sk, x, loc); if (!need) return;
+    const tam = Object.keys(v.plany).filter(id => v.plany[id][x.d - 1] === loc);
+    let jest = tam.filter(id => (v.rola[id] || {})[x.d] === sek.szef).length;
+    const kand = tam.filter(id => mozeSzef(id, sek) && !(v.rola[id] || {})[x.d]).sort((a, c) => (ile[a] || 0) - (ile[c] || 0));
+    while (jest < need && kand.length) { const id = kand.shift(); (v.rola[id] = v.rola[id] || {})[x.d] = sek.szef; ile[id] = (ile[id] || 0) + 1; jest++; }
+    while (jest < need && zamianaNaSzefa(sk, x, loc, ile)) jest++;
+  }));
+}
+function zamianaNaSzefa(sk, x, loc, ile) {                 // nikt z obsady nie może być szefem: zamiana z wolnym szefem (bez ręcznych zmian)
+  const sek = sekcjaK(sk), v = grSekV(sk), d = x.d;
+  const kand = osobySekcji(sk).dom.filter(p => mozeSzef(p.id, sek) && !pracuje(p.id, d) && !urlopSty(p.id, d) && !niemoze(p.id, d) && ((v.piny[p.id] || {})[d] !== '-')
+    && zmianyOsoby(p.id) < limitOsoby(p.id) && uwagi(p.id, d, true).length === 0).sort((a, c) => (ile[a.id] || 0) - (ile[c.id] || 0));
+  const out = Object.keys(v.plany).filter(id => v.plany[id][d - 1] === loc && !(v.piny[id] || {})[d] && !(v.rola[id] || {})[d]).sort((a, c) => zmianyOsoby(c) - zmianyOsoby(a));
+  if (!kand.length || !out.length) return false;
+  const a = kand[0].id;
+  setKom(sk, out[0], d, '.'); setKom(sk, a, d, loc); (v.rola[a] = v.rola[a] || {})[d] = sek.szef; ile[a] = (ile[a] || 0) + 1;
+  return true;
+}
+function lukiSek(sk) {                                     // braki obsady i dni bez szefa (przed publikacją)
+  const cfg = grCfg(), sek = sekcjaK(sk), v = grV(sk), pl = v.plany || {}, ro = v.rola || {}, o = { obsada: [], szef: [] };
+  (cfg.dni || []).forEach(x => {
+    if (zamkSty(x)) return;
+    const z = zapDnia(sk, x);
+    ['F', 'R'].forEach(loc => {
+      const need = Object.keys(z).filter(k => k.endsWith('|' + loc)).reduce((s, k) => s + z[k], 0);
+      const have = Object.keys(pl).filter(id => pl[id][x.d - 1] === loc).length;
+      if (have < need) o.obsada.push({ d: x.d, loc, have, need });
+      const sn = szefPotrzebny(sk, x, loc);
+      if (sn && Object.keys(pl).filter(id => pl[id][x.d - 1] === loc && (ro[id] || {})[x.d] === sek.szef).length < sn) o.szef.push({ d: x.d, loc });
+    });
+  });
+  return o;
+}
+/* zapis: wiersze zmienione w ciągu ~1 s idą razem; konflikt = przyjmujemy stan z bazy */
+function zapiszGr(s) { GR.brudne.add(s); clearTimeout(GR.timer); GR.timer = setTimeout(wyslijGr, 900); }
+async function wyslijGr() {
+  if (GR.wysyla) { GR.timer = setTimeout(wyslijGr, 500); return; }
+  const lista = [...GR.brudne]; if (!lista.length) return;
+  GR.brudne.clear(); GR.wysyla = true;
+  const zm = {}; lista.forEach(s => { const r = GR.rows[MIES_SEK][s]; zm[s] = { v: r.v, w: r.w == null ? null : r.w }; });
+  try {
+    const odp = await baza.rpc('team_grafik_zapisz', { p_miesiac: MIES_SEK, p_zmiany: zm });
+    Object.keys((odp && odp.wersje) || {}).forEach(s => { GR.rows[MIES_SEK][s].w = odp.wersje[s]; });
+    GR.zapisy++;
+    if (odp && odp.konflikty) {
+      Object.keys(odp.konflikty).forEach(s => { const x = odp.konflikty[s]; GR.rows[MIES_SEK][s] = { v: x.v || {}, w: x.w }; });
+      GR.cofnij = []; GR.panel = null;
+      toast('czyta', 'Ktoś w tym czasie zmienił ten grafik — wczytałem aktualną wersję.');
+      if (S.widok === 'harmonogram' && S.mPlan === MIES_SEK) render();
+    }
+    GR.blad = '';
+  } catch (e) {
+    lista.forEach(s => GR.brudne.add(s)); GR.blad = 'Grafik czeka na zapis — ponowię za chwilę.';
+    clearTimeout(GR.timer); GR.timer = setTimeout(wyslijGr, 8000);
+    toast('czyta', 'Nie udało się zapisać grafiku. Ponowię automatycznie.');
+  } finally { GR.wysyla = false; }
+}
+async function wczytajGrafik() {
+  if (!mozeGrafikSek() || GR.laduje || GR.brudne.size || GR.wysyla) return;
+  GR.laduje = true;
+  const z0 = GR.zapisy;
+  try {
+    const rows = await baza.rpc('team_grafik_dane', { p_od: MIES_SEK }), o = {};
+    (rows || []).forEach(r => { (o[r.m] = o[r.m] || {})[r.s] = { v: r.v || {}, w: r.w }; });
+    if (!GR.brudne.size && !GR.wysyla && GR.zapisy === z0) { GR.rows = o; GR.wczytano = true; GR.blad = ''; }
+  } catch (e) { GR.blad = 'Nie udało się wczytać grafiku stycznia.'; GR.wczytano = true; }
+  finally { GR.laduje = false; }
+  if (S.widok === 'harmonogram' && S.mPlan === MIES_SEK && !$('#nakladka').innerHTML.trim()) render();
+}
+/* widok */
+function przelPlan() {
+  if (!mozeGrafikSek()) return '';
+  return `<div class="seg" role="group" aria-label="Miesiąc grafiku"><button data-a="grPlan" data-v="2026-12" aria-pressed="${S.mPlan !== MIES_SEK}">Grudzień</button><button data-a="grPlan" data-v="${MIES_SEK}" aria-pressed="${S.mPlan === MIES_SEK}" data-test="plan-styczen">Styczeń</button></div>`;
+}
+function komorkaHtml(sk, sek, id, x, ciag) {
+  const d = x.d, ur = urlopSty(id, d);
+  if (zamkSty(x)) return `<td class="c ${x.wd >= 5 ? 'we' : ''}"><span class="k zam"></span></td>`;
+  const c = kom(sk, id, d), inna = c ? null : gdzie(id, d, sk), v = grV(sk), rd = ((v.rola || {})[id] || {})[d], p = P[id];
+  const wyb = GR.panel && GR.panel.id === id && GR.panel.d === d;
+  let k, tip;
+  if (c) {
+    const uw = (v.piny || {})[id] && (v.piny[id] || {})[d] ? uwagi(id, d, false) : [];
+    const sz = rd && rd === sek.szef, al = rd && rd !== sek.szef && !SZEF_ROLE.includes(rd) && rd !== rolaWSekcji(p, sek);
+    k = `<span class="k ${c}${sz ? ' sz' : ''}${al ? ' alt' : ''}${smDnia(sk, id, d) ? ' sm' : ''}${uw.length ? ' uw' : ''}">${c}</span>`;
+    tip = `${pelne(p)} · ${d} stycznia|${MIEJSCE[c]}${rd ? ' · ' + ROLA_1[rd] : ''}${smDnia(sk, id, d) ? ' · dyżur Social Media' : ''}${uw.length ? ' · ' + uw.join(', ') : ''} — klik zdejmuje`;
+  } else if (inna) { k = `<span class="k inna">${esc(sekcjaK(inna.sk).n[0])}</span>`; tip = `${pelne(p)} · ${d} stycznia|pracuje w sekcji ${sekcjaK(inna.sk).n} (${MIEJSCE[inna.loc]})`; }
+  else if (ur) { k = ur === 'urlop' ? '<span class="k ur">U</span>' : '<span class="k l4">L4</span>'; tip = `${pelne(p)} · ${d} stycznia|${ur === 'urlop' ? 'urlop' : 'chorobowe'} — dodanie zablokowane`; }
+  else if (niemoze(id, d)) { k = '<span class="k x">×</span>'; tip = `${pelne(p)} · ${d} stycznia|nie może (preferencje) — klik dodaje z ostrzeżeniem`; }
+  else { k = '<span class="pusta"></span>'; tip = `${pelne(p)} · ${d} stycznia|wolne — klik dodaje tam, gdzie brakuje ludzi`; }
+  return `<td class="c ${x.wd >= 5 ? 'we' : ''}${ciag ? ' ciag' : ''}${wyb ? ' wybr' : ''}"><button class="gk" data-a="grKom" data-id="${id}" data-d="${d}" data-tip="${esc(tip)}" aria-label="${esc(tip.replace('|', ': '))}">${k}</button></td>`;
+}
+function wierszeOsob(sk, sek, lista) {
+  const cfg = grCfg(), N = cfg.dni.length;
+  return lista.map(p => {
+    const id = p.id, ciagi = new Set();
+    let s = 0; for (let d = 1; d <= N + 1; d++) { if (d <= N && pracuje(id, d)) { s++; continue; } if (s >= 5) for (let k = d - s; k < d; k++) ciagi.add(k); s = 0; }
+    const n = zmianyOsoby(id), lim = limitOsoby(id);
+    return `<tr><th class="os" scope="row"><span class="os-ro"><b>${esc(p.im)}</b> ${esc(p.sur)}${mozeSzef(id, sek) ? ' <span class="znak" title="Może być szefem">S</span>' : ''}</span></th>${cfg.dni.map(x => komorkaHtml(sk, sek, id, x, ciagi.has(x.d))).join('')}<td class="sum ${n > lim ? 'odch' : ''}"><b>${n}</b></td></tr>`;
+  }).join('');
+}
+function renderGrafikSekcji() {
+  const sk = S.grSek && sekcjaK(S.grSek) ? S.grSek : 'kucharze', sek = sekcjaK(sk), cfg = grCfg();
+  const naglowek = (pod, reszta) => `<section class="karta ster"><div class="karta-gl"><div><span class="etykieta">Harmonogram · grafik sekcji</span><h1>Styczeń 2027</h1><p class="pod">${pod}</p></div>${przelPlan()}</div>${reszta || ''}</section>`;
+  if (!GR.wczytano || !cfg.dni) {
+    if (!GR.wczytano) wczytajGrafik();
+    $('#tresc').innerHTML = naglowek(GR.blad ? esc(GR.blad) : 'Wczytuję grafik stycznia…');
+    return;
+  }
+  const N = cfg.dni.length, zam = cfg.dni.filter(zamkSty).map(x => x.d + '.01'), v = grV(sk), pl = v.plany || {};
+  const { dom, dod } = osobySekcji(sk);
+  const dodW = dod.filter(p => Object.prototype.hasOwnProperty.call(pl, p.id) || (GR.panel && GR.panel.id === p.id));
+  const tab = SEKCJE.map(s => { const g = grV(s.k).gen, l = g ? lukiSek(s.k) : null, n = l ? new Set([...l.obsada, ...l.szef].map(q => q.d)).size : 0;
+    return `<button data-a="grSek" data-v="${s.k}" aria-pressed="${s.k === sk}">${esc(s.n)}${g ? (n ? `<small>${n}</small>` : ' ✓') : ''}</button>`; }).join('');
+  const piny = Object.values(v.piny || {}).reduce((s, o) => s + Object.keys(o).length, 0);
+  const stan = v.gen ? `Generowany ${czasPl(new Date(v.gen))}${piny ? ` · ręcznych zmian: ${piny}` : ''}` : 'Jeszcze nie generowany';
+  const szefy = sek.szef && cfg.dni.some(x => szefPotrzebny(sk, x, 'F') || szefPotrzebny(sk, x, 'R'));
+  const lokR = cfg.dni.some(x => Object.keys(zapDnia(sk, x)).some(k => k.endsWith('|R'))) || Object.values(pl).some(s => s.includes('R'));
+  const lokF = cfg.dni.some(x => Object.keys(zapDnia(sk, x)).some(k => k.endsWith('|F'))) || Object.values(pl).some(s => s.includes('F'));
+  const wierszPot = loc => `<tr class="pot"><td class="os">${MIEJSCE[loc]} · jest / potrzeba</td>${cfg.dni.map(x => {
+    if (zamkSty(x)) return `<td class="${x.wd >= 5 ? 'we' : ''}">—</td>`;
+    const z = zapDnia(sk, x), need = Object.keys(z).filter(k => k.endsWith('|' + loc)).reduce((s, k) => s + z[k], 0), have = Object.keys(pl).filter(id => pl[id][x.d - 1] === loc).length;
+    return `<td class="${x.wd >= 5 ? 'we' : ''}${have < need ? ' luka' : ''}" data-tip="${MIEJSCE[loc]} · ${x.d} stycznia|w grafiku ${have} z ${need}">${need || have ? `<span class="jp"><b>${have}</b><i>${need}</i></span>` : '·'}</td>`;
+  }).join('')}<td class="sum"></td></tr>`;
+  const wierszSzef = () => `<tr class="pot"><td class="os">${esc(ROLA_1[sek.szef])}</td>${cfg.dni.map(x => {
+    if (zamkSty(x)) return `<td class="${x.wd >= 5 ? 'we' : ''}">—</td>`;
+    const brak = ['F', 'R'].filter(loc => { const sn = szefPotrzebny(sk, x, loc); return sn && Object.keys(pl).filter(id => pl[id][x.d - 1] === loc && ((v.rola || {})[id] || {})[x.d] === sek.szef).length < sn; });
+    const potrz = szefPotrzebny(sk, x, 'F') + szefPotrzebny(sk, x, 'R');
+    return `<td class="${x.wd >= 5 ? 'we' : ''}${brak.length ? ' luka' : ''}" data-tip="${esc(ROLA_1[sek.szef])} · ${x.d} stycznia|${brak.length ? 'brak: ' + brak.map(l => MIEJSCE[l]).join(', ') : potrz ? 'jest' : 'niewymagany'}">${brak.length ? brak.join('') : potrz ? '✓' : '·'}</td>`;
+  }).join('')}<td class="sum"></td></tr>`;
+  const glowa = cfg.dni.map(x => `<th class="c ${x.wd >= 5 ? 'we' : ''}${trybSty(x.d) === 'reczny' ? ' reczny' : ''}" scope="col"><button data-a="grDzien" data-d="${x.d}" data-tip="${x.d} stycznia|${zamkSty(x) ? 'zamknięte' : trybSty(x.d) === 'reczny' ? 'obsada wpisana ręcznie' : 'zapotrzebowanie'} — klik otwiera kartę dnia"><span class="dn">${x.d}</span><span class="dtg">${WD2[x.wd]}</span></button></th>`).join('');
+  const l = lukiSek(sk);
+  const lukiHtml = v.gen ? `<section class="karta"><div class="karta-gl"><div><h2>Przed publikacją · ${esc(sek.n)}</h2><p class="opis">${l.obsada.length || l.szef.length ? 'Te dni warto uzupełnić — publikacja przyjdzie w kolejnej wersji.' : 'Obsada pełna we wszystkie dni.'}</p></div></div>
+    ${l.obsada.length || l.szef.length ? `<div class="gs-luki"><div><span class="etykieta">Braki obsady (${l.obsada.length})</span><p>${l.obsada.map(q => `${q.d}.01 ${q.loc} ${q.have}/${q.need}`).join(' · ') || '—'}</p></div><div><span class="etykieta">Bez szefa (${l.szef.length})</span><p>${l.szef.map(q => `${q.d}.01 ${q.loc}`).join(' · ') || '—'}</p></div></div>` : ''}</section>` : '';
+  $('#tresc').innerHTML = `
+    ${naglowek(`${N - zam.length} dni pracy · zamknięte ${zam.join(', ') || '—'} · prognoza ze stycznia 2026`, `
+      <div class="seg sek-tab" role="group" aria-label="Sekcja">${tab}</div>
+      <div class="fg">
+        <div class="pole c3 p6"><button class="glowny" data-a="grGeneruj" data-test="gr-generuj">${ik.zebatka}<span>Generuj grafik sekcji</span></button><span class="mala">${esc(stan)}${GR.blad ? ' · ' + esc(GR.blad) : ''}</span></div>
+        <div class="pole c3 p6"><button class="btn" data-a="grWyczyscPyt" ${piny ? '' : 'disabled'}>Wyczyść ręczne zmiany</button><span class="mala">Generuj uzupełnia tylko luki — ręczne zmiany zostają.</span></div>
+      </div>`)}
+    <section class="karta" aria-labelledby="gs-t">
+      <div class="karta-gl"><div><h2 id="gs-t">${esc(sek.n)} · styczeń 2027</h2>
+        <p class="opis">Klik w dzień osoby zdejmuje ją z grafiku; klik w pusty dzień dodaje ją tam, gdzie brakuje ludzi. Klik w dzień nad tabelą: zapotrzebowanie.</p></div></div>
+      <div class="legenda"><span><span class="k F">F</span> Fabryka</span><span><span class="k R">R</span> Restauracja</span>${sek.szef ? '<span><span class="k F sz">F</span> szef dnia</span>' : ''}<span><span class="k x">×</span> nie może</span><span><span class="k ur">U</span> urlop</span><span><span class="k l4">L4</span> chorobowe</span><span><span class="k inna">P</span> w innej sekcji</span>${sk === 'helpdesk' && S.smDzien ? '<span><span class="k F sm">F</span> dyżur Social Media</span>' : ''}<span><span class="k F uw">F</span> wbrew ostrzeżeniu</span><span class="ciag-l">5+ dni z rzędu</span></div>
+      <div class="gs-uklad${GR.panel ? ' z-panelem' : ''}">
+        <div class="przew"><table class="sia gs">
+          <thead><tr><th class="os" scope="col">Osoba</th>${glowa}<th class="sum" scope="col">Zm.</th></tr></thead>
+          <tbody>${lokF ? wierszPot('F') : ''}${lokR ? wierszPot('R') : ''}${szefy ? wierszSzef() : ''}
+            <tr class="grupa"><td colspan="${N + 2}"><b>${esc(sek.n)}</b>${dom.length} ${odm(dom.length, 'osoba', 'osoby', 'osób')} · rola główna w tej sekcji</td></tr>
+            ${wierszeOsob(sk, sek, dom)}
+            ${dodW.length ? `<tr class="grupa"><td colspan="${N + 2}"><b>Z innych sekcji</b>tylko w wolne dni — najpierw grafik ich sekcji</td></tr>${wierszeOsob(sk, sek, dodW)}` : ''}
+          </tbody></table></div>
+        ${GR.panel ? panelDnia() : ''}
+      </div>
+    </section>
+    ${lukiHtml}`;
+}
+function wolniDnia(sk, d) {
+  const sek = sekcjaK(sk), { dom, dod } = osobySekcji(sk), x = grCfg().dni[d - 1];
+  if (zamkSty(x)) return [];
+  const ok = p => !pracuje(p.id, d) && !urlopSty(p.id, d);
+  return [...dom.filter(ok).map(p => ({ p, gl: true })), ...dod.filter(ok).map(p => ({ p, gl: false }))]
+    .map(o => Object.assign(o, { n: zmianyOsoby(o.p.id), uw: uwagi(o.p.id, d, true) }))
+    .sort((a, c) => (c.gl - a.gl) || (a.uw.length - c.uw.length) || (a.n - c.n));
+}
+function panelDnia() {
+  const g = GR.panel, sk = S.grSek || 'kucharze', sek = sekcjaK(sk), p = P[g.id], x = grCfg().dni[g.d - 1];
+  if (!p || !x) return '';
+  const c = kom(sk, g.id, g.d), rd = ((grV(sk).rola || {})[g.id] || {})[g.d], uw = c ? uwagi(g.id, g.d, false) : [];
+  const zdarz = { zdjety: `Zdjęty z grafiku (było: ${MIEJSCE[g.loc] || ''}).`, dodany: `Dodany: ${MIEJSCE[g.loc] || ''}${g.brak ? ' — tu brakowało ludzi' : ''}.`, urlop: 'Urlop albo chorobowe — dodanie zablokowane. Zmienić to może HR Manager, cofając wniosek.', inna: `Pracuje tego dnia w sekcji ${g.sk ? sekcjaK(g.sk).n : ''}.` }[g.co] || '';
+  const role = c ? [rolaWSekcji(p, sek), ...(mozeSzef(g.id, sek) ? [sek.szef] : [])].filter((r, i, a) => a.indexOf(r) === i) : [];
+  const cur = rd || rolaWSekcji(p, sek);
+  const wolni = wolniDnia(sk, g.d);
+  return `<aside class="gs-panel" aria-label="Panel dnia" data-test="gr-panel">
+    <div class="sz-g"><div><span class="etykieta">${x.d} stycznia · ${WDL[x.wd]}</span><h3>${esc(pelne(p))}</h3></div><button class="ikbtn" data-a="grPanelX" aria-label="Zamknij panel">${ik.x}</button></div>
+    ${zdarz ? `<p class="mala" style="font-size:13.5px;color:var(--tekst2)">${esc(zdarz)}</p>` : ''}
+    ${uw.length ? `<p class="mala uw-t">${esc(uw.join(' · '))}</p>` : ''}
+    <div class="gs-akcje">
+      ${GR.cofnij.some(q => q.sk === sk) ? `<button class="btn" data-a="grCofnij" data-test="gr-cofnij">Cofnij</button>` : ''}
+      ${g.co !== 'urlop' && g.co !== 'inna' ? `<div class="seg" role="group" aria-label="Miejsce"><button data-a="grMiejsce" data-v="F" aria-pressed="${c === 'F'}">Fabryka</button><button data-a="grMiejsce" data-v="R" aria-pressed="${c === 'R'}">Restauracja</button></div>` : ''}
+      ${c && sk === 'helpdesk' && maSM(g.id) ? `<button class="btn" data-a="grSM" aria-pressed="${smDnia(sk, g.id, g.d)}" data-test="gr-sm">${smDnia(sk, g.id, g.d) ? 'Social Media ✓' : 'Social Media'}</button>` : ''}
+      ${role.length > 1 ? `<div class="seg" role="group" aria-label="Rola dnia">${role.map(r => `<button data-a="grRola" data-v="${esc(r)}" aria-pressed="${cur === r}">${esc(ROLA_1[r])}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="sz-sek"><span class="etykieta">Wolni ${x.d} stycznia (${wolni.length})</span>
+      <div class="gs-wolni">${wolni.map(o => `<div class="w"><span><b>${esc(o.p.im)}</b> ${esc(o.p.sur)}${o.gl ? '' : ' · <span class="mala">dodatkowa</span>'} <span class="mala">· ${o.n} zm.</span></span>
+        <button class="btn mini" data-a="grDodaj" data-id="${o.p.id}" data-v="F" aria-label="Dodaj do Fabryki">F</button><button class="btn mini" data-a="grDodaj" data-id="${o.p.id}" data-v="R" aria-label="Dodaj do Restauracji">R</button>
+        ${o.uw.length ? `<span class="mala uw-t">${esc(o.uw.join(' · '))}</span>` : ''}</div>`).join('') || '<p class="mala">Nikt więcej nie jest wolny.</p>'}</div></div>
+  </aside>`;
+}
+function kartaDniaSty(d) {
+  const sk = S.grSek || 'kucharze', sek = sekcjaK(sk), cfg = grCfg(), x = cfg.dni[d - 1], t = trybSty(d), s = x.src || {};
+  const opcje = [['auto', x.mode === 'closed' ? 'Jak w 2026: zamknięte' : 'Prognoza', x.mode === 'closed' ? `${(s.d || '').slice(8)}.01.2026 bez sprzedaży` : `mnożnik F ×${n2(x.mF)} · R ×${n2(x.mR)}`],
+    ['normal', 'Zwykły', 'profil dnia tygodnia, bez mnożnika'], ['reczny', 'Ręcznie', 'obsada wpisana dla każdej roli'], ['closed', 'Zamknięty', 'nikt nie pracuje']];
+  const skad = x.mode === 'closed' ? `${(s.d || '').slice(8)}.01.2026 (${s.wd}): brak sprzedaży — firma była zamknięta.`
+    : `${(s.d || '').slice(8)}.01.2026 (${s.wd}): Fabryka ${s.F} zam., Restauracja ${s.R}. Na ${d}.01.2027 (${WDL[x.wd]}) obsada × ${n2(x.mF)} w Fabryce i × ${n2(x.mR)} w Restauracji względem zwykłego dnia tygodnia.`;
+  let tabela = '';
+  if (!zamkSty(x)) {
+    const z = t === 'reczny' ? ((grV(sk).zap || {})[d] || tabelaZapDomyslna(sk, x)) : null, pl = grV(sk).plany || {}, ro = grV(sk).rola || {};
+    const wiersze = [...(sek.szef ? [sek.szef] : []), ...bazoweSek(sek)].filter(r => ['F', 'R'].some(l => profSek(sk)[(r === sek.szef ? bazoweSek(sek)[0] : r) + '|' + l]));
+    const zd = zapDnia(sk, x);
+    tabela = `<div class="sz-sek"><span class="etykieta">${t === 'reczny' ? 'Obsada ręcznie · ' : 'Obsada: w grafiku / potrzeba · '}${esc(sek.n)}</span><table class="tabm"><thead><tr><th>Rola</th><th>Fabryka</th><th>Restauracja</th></tr></thead><tbody>${wiersze.map(r => {
+      const rb = r === sek.szef ? bazoweSek(sek)[0] : r;
+      return `<tr><td>${esc(ROLA_1[r])}</td>${['F', 'R'].map(l => {
+        if (!profSek(sk)[rb + '|' + l]) return '<td>—</td>';
+        if (z) { const k = r + '|' + l, n = +z[k] || 0; return `<td><div class="krok krok-m" role="group" aria-label="${esc(ROLA_1[r])} ${MIEJSCE[l]}"><button data-a="grZap" data-d="${d}" data-k="${esc(k)}" data-v="-1" aria-label="Mniej">−</button><b>${n}</b><button data-a="grZap" data-d="${d}" data-k="${esc(k)}" data-v="1" aria-label="Więcej">+</button></div></td>`; }
+        const have = Object.keys(pl).filter(id => pl[id][d - 1] === l && (r === sek.szef ? (ro[id] || {})[d] === sek.szef : !(r !== rb))).length;
+        const need = r === sek.szef ? szefPotrzebny(sk, x, l) : zd[rb + '|' + l] || 0;
+        return `<td class="${have < need ? 'luka' : ''}">${have}/${need}</td>`;
+      }).join('')}</tr>`;
+    }).join('')}</tbody></table>${t === 'reczny' ? '<p class="mala">Szef liczy się do obsady swojej roli. Zmiany zapisują się od razu.</p>' : ''}</div>`;
+  }
+  $('#nakladka').innerHTML = `<div class="zaslona" data-a="zamknij"><aside class="szuflada" role="dialog" aria-modal="true" aria-labelledby="ks-t" data-stop="1" data-test="gr-dzien">
+    <div class="sz-g"><div><span class="etykieta">${esc(x.label || 'Dzień')} · styczeń 2027</span><h2 id="ks-t">${WDL[x.wd]}, ${d} stycznia</h2></div><button class="ikbtn" data-a="zamknij" aria-label="Zamknij">${ik.x}</button></div>
+    <div class="sz-sek"><span class="etykieta">Tryb dnia · wszystkie sekcje</span><div class="tryby">${opcje.map(([k, a, b]) => `<button data-a="grTryb" data-d="${d}" data-v="${k}" aria-pressed="${t === k}"><b>${esc(a)}</b><span>${esc(b)}</span></button>`).join('')}</div></div>
+    <div class="sz-sek"><span class="etykieta">Skąd ta liczba</span><p class="mala" style="color:var(--tekst2);font-size:13.5px">${esc(skad)}</p></div>
+    ${tabela}
+  </aside></div>`;
+}
+function zapamietaj(sk) { const v = grSekV(sk); GR.cofnij.push({ sk, v: JSON.stringify({ plany: v.plany, rola: v.rola, piny: v.piny, sm: v.sm || {}, gen: v.gen || null }) }); if (GR.cofnij.length > 40) GR.cofnij.shift(); }
+function ustawPanel(o) { GR.panel = o; }
+Object.assign(A, {
+  grPlan: el => { S.mPlan = el.dataset.v === MIES_SEK ? MIES_SEK : '2026-12'; LS.set('mPlan', S.mPlan); GR.panel = null; if (S.mPlan === MIES_SEK && !GR.wczytano) wczytajGrafik(); render(); },
+  grSek: el => { if (!sekcjaK(el.dataset.v)) return; S.grSek = el.dataset.v; LS.set('grSek', S.grSek); GR.panel = null; render(); },
+  grKom: el => {
+    if (!mozeGrafikSek()) return;
+    const sk = S.grSek || 'kucharze', id = el.dataset.id, d = Number(el.dataset.d), x = grCfg().dni[d - 1];
+    if (!P[id] || !x || zamkSty(x)) return;
+    const c = kom(sk, id, d), inna = c ? null : gdzie(id, d, sk);
+    if (inna) { ustawPanel({ id, d, co: 'inna', sk: inna.sk }); render(); return; }
+    if (!c && urlopSty(id, d)) { ustawPanel({ id, d, co: 'urlop' }); render(); return; }
+    zapamietaj(sk);
+    if (c) { setKom(sk, id, d, '.'); pin(sk, id, d, '-'); ustawPanel({ id, d, co: 'zdjety', loc: c }); }
+    else {
+      const sek = sekcjaK(sk), z = zapDnia(sk, x), pl = grV(sk).plany, brakuje = l => Object.keys(z).filter(k => k.endsWith('|' + l)).reduce((s, k) => s + z[k], 0) - Object.keys(pl).filter(q => pl[q][d - 1] === l).length;
+      const pref = ((S.prefDekl[id] || {}).wyslane || {}).loc, gm = glowneMiejsce(P[id]);
+      const loc = brakuje('F') > 0 && (brakuje('R') <= 0 || brakuje('F') >= brakuje('R')) ? 'F' : brakuje('R') > 0 ? 'R' : (pref || gm || 'F');
+      setKom(sk, id, d, loc); pin(sk, id, d, loc);
+      const sn = szefPotrzebny(sk, x, loc), ro = grV(sk).rola || {};
+      if (sn && mozeSzef(id, sek) && Object.keys(pl).filter(q => pl[q][d - 1] === loc && (ro[q] || {})[d] === sek.szef).length < sn) (grSekV(sk).rola[id] = grSekV(sk).rola[id] || {})[d] = sek.szef;
+      ustawPanel({ id, d, co: 'dodany', loc, brak: brakuje(loc) >= 0 });
+    }
+    zapiszGr(sk); render();
+  },
+  grMiejsce: el => {
+    const g = GR.panel, sk = S.grSek || 'kucharze'; if (!g || !mozeGrafikSek()) return;
+    const loc = el.dataset.v === 'R' ? 'R' : 'F';
+    if (kom(sk, g.id, g.d) === loc) return;
+    if (!kom(sk, g.id, g.d) && (gdzie(g.id, g.d, sk) || urlopSty(g.id, g.d))) return;
+    zapamietaj(sk); setKom(sk, g.id, g.d, loc); pin(sk, g.id, g.d, loc); GR.panel = Object.assign({}, g, { co: 'dodany', loc, brak: false });
+    zapiszGr(sk); render();
+  },
+  grRola: el => {
+    const g = GR.panel, sk = S.grSek || 'kucharze'; if (!g || !mozeGrafikSek()) return;
+    const c = kom(sk, g.id, g.d); if (!c) return;
+    zapamietaj(sk); const v = grSekV(sk); (v.rola[g.id] = v.rola[g.id] || {})[g.d] = el.dataset.v; pin(sk, g.id, g.d, c);
+    zapiszGr(sk); render();
+  },
+  grDodaj: el => {
+    const g = GR.panel, sk = S.grSek || 'kucharze', id = el.dataset.id; if (!g || !P[id] || !mozeGrafikSek()) return;
+    if (pracuje(id, g.d) || urlopSty(id, g.d)) return;
+    const loc = el.dataset.v === 'R' ? 'R' : 'F', sek = sekcjaK(sk), x = grCfg().dni[g.d - 1];
+    zapamietaj(sk); setKom(sk, id, g.d, loc); pin(sk, id, g.d, loc);
+    const v = grSekV(sk), b = bazoweSek(sek);
+    if (domSekcja(P[id]) !== sk) (v.rola[id] = v.rola[id] || {})[g.d] = (P[id].role || []).find(r => b.includes(r)) || b[0];
+    else { const sn = szefPotrzebny(sk, x, loc); if (sn && mozeSzef(id, sek) && Object.keys(v.plany).filter(q => v.plany[q][g.d - 1] === loc && (v.rola[q] || {})[g.d] === sek.szef).length < sn) (v.rola[id] = v.rola[id] || {})[g.d] = sek.szef; }
+    GR.panel = { id, d: g.d, co: 'dodany', loc, brak: true };
+    zapiszGr(sk); render();
+  },
+  grCofnij: () => {
+    const sk = S.grSek || 'kucharze'; let i = GR.cofnij.length - 1; while (i >= 0 && GR.cofnij[i].sk !== sk) i--;
+    if (i < 0) return;
+    const q = GR.cofnij.splice(i, 1)[0], v = grSekV(sk), o = JSON.parse(q.v);
+    v.plany = o.plany || {}; v.rola = o.rola || {}; v.piny = o.piny || {}; v.sm = o.sm || {}; if (o.gen) v.gen = o.gen; else delete v.gen;
+    if (GR.panel) GR.panel = Object.assign({}, GR.panel, { co: '' });
+    zapiszGr(sk); render(); toast('ok', 'Cofnięte.');
+  },
+  grPanelX: () => { GR.panel = null; render(); },
+  grSM: () => {
+    const g = GR.panel, sk = S.grSek || 'kucharze'; if (!g || sk !== 'helpdesk' || !mozeGrafikSek() || !kom(sk, g.id, g.d) || !maSM(g.id)) return;
+    zapamietaj(sk); const v = grSekV(sk); v.sm = v.sm || {};
+    if (smDnia(sk, g.id, g.d)) { delete v.sm[g.id][g.d]; if (!Object.keys(v.sm[g.id]).length) delete v.sm[g.id]; } else (v.sm[g.id] = v.sm[g.id] || {})[g.d] = 1;
+    zapiszGr(sk); render();
+  },
+  grGeneruj: () => {
+    if (!mozeGrafikSek() || !grCfg().dni) return;
+    const sk = S.grSek || 'kucharze';
+    zapamietaj(sk); generujSekcje(sk, false); GR.panel = null; zapiszGr(sk); render();
+    const l = lukiSek(sk), sek = sekcjaK(sk);
+    toast(l.obsada.length || l.szef.length ? 'czyta' : 'ok', `${sek.n}: grafik ułożony.${l.obsada.length ? ` Braki obsady w ${new Set(l.obsada.map(q => q.d)).size} dni.` : ''}${l.szef.length ? ` Bez szefa: ${l.szef.length}.` : ''}${!l.obsada.length && !l.szef.length ? ' Obsada pełna.' : ''}`);
+  },
+  grWyczyscPyt: () => {
+    const sek = sekcjaK(S.grSek || 'kucharze');
+    $('#nakladka').innerHTML = `<div class="zaslona" data-a="zamknij"><aside class="szuflada" role="dialog" aria-modal="true" aria-labelledby="gw-t" data-stop="1">
+      <div class="sz-g"><div><span class="etykieta">Grafik sekcji · ${esc(sek.n)}</span><h2 id="gw-t">Wyczyścić ręczne zmiany?</h2></div><button class="ikbtn" data-a="zamknij" aria-label="Zamknij">${ik.x}</button></div>
+      <div class="sz-sek"><ul class="rozl-pkt"><li>Grafik sekcji wróci do propozycji generatora.</li><li>Ręczne dodania, zdjęcia i zmiany ról znikną; „Cofnij” przywróci je od razu.</li></ul></div>
+      <div class="sz-sek"><div class="fg"><span class="c2"></span><button class="btn c2" data-a="zamknij">Anuluj</button><button class="btn tak c2" data-a="grWyczysc">Wyczyść</button></div></div>
+    </aside></div>`;
+  },
+  grWyczysc: () => {
+    if (!mozeGrafikSek()) return;
+    const sk = S.grSek || 'kucharze';
+    zapamietaj(sk); generujSekcje(sk, true); GR.panel = null; $('#nakladka').innerHTML = ''; zapiszGr(sk); render();
+    toast('ok', `${sekcjaK(sk).n}: przywrócona propozycja generatora.`);
+  },
+  grDzien: el => { kartaDniaSty(Number(el.dataset.d)); },
+  grTryb: el => {
+    if (!mozeGrafikSek()) return;
+    const d = Number(el.dataset.d), t = el.dataset.v, v = grSekV('_');
+    v.tryby = v.tryby || {};
+    if (t === 'auto') delete v.tryby[d]; else v.tryby[d] = t;
+    zapiszGr('_'); render(); kartaDniaSty(d);
+    toast('czyta', `${d} stycznia: ${{ auto: 'tryb z prognozy', normal: 'zwykły dzień', reczny: 'obsada ręcznie', closed: 'zamknięte' }[t]} — dla wszystkich sekcji.`);
+  },
+  grZap: el => {
+    if (!mozeGrafikSek()) return;
+    const sk = S.grSek || 'kucharze', d = Number(el.dataset.d), k = el.dataset.k, x = grCfg().dni[d - 1], v = grSekV(sk);
+    const z = v.zap[d] = v.zap[d] || tabelaZapDomyslna(sk, x);
+    z[k] = Math.max(0, Math.min(40, (+z[k] || 0) + Number(el.dataset.v)));
+    zapiszGr(sk); render(); kartaDniaSty(d);
+  }
+});
+
+window.addEventListener('pagehide', () => { if (GR.brudne.size && !GR.wysyla) { clearTimeout(GR.timer); wyslijGr(); } });   // 1.7: niezapisany grafik przy zamknięciu karty
+
+S.mPlan = LS.get('mPlan', '2026-12') === MIES_SEK ? MIES_SEK : '2026-12';
+S.grSek = sekcjaK(LS.get('grSek', 'kucharze')) ? LS.get('grSek', 'kucharze') : 'kucharze';
 
 (function () {
   const m = LS.get('motyw', null); if (m) document.documentElement.setAttribute('data-theme', m);
