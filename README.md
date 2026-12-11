@@ -41,6 +41,11 @@ Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — 
 Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
 Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
 
+## 1.8.1 · 11.12.2026 — „Mój grafik” na telefonie
+
+- Kalendarz stycznia na wąskim ekranie (do 520 px): w kratce tylko znaczek F / R — napis miejsca nie mieścił się w kratce;
+  pod kalendarzem legenda „F Fabryka · R Restauracja”. Stan „Nieułożony” — wyciszona pigułka. Grudzień bez zmian.
+
 ## 1.8 · 11.12.2026 — publikacja grafiku sekcji, prowadzący sekcje, „Mój grafik”
 
 - Grafik sekcji (styczeń): „Opublikuj” / „Opublikuj zmiany” / „Wycofaj publikację” dla każdej sekcji osobno. Okno potwierdzenia

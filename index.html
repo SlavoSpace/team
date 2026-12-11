@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Zespół</title>
-<meta name="team-wersja" content="1.8 · 2026-12-11">
+<meta name="team-wersja" content="1.8.1 · 2026-12-11">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -146,6 +146,7 @@ main{max-width:1440px;margin:0 auto;padding:22px max(20px,env(safe-area-inset-ri
 .tabm.gs-pub td,.tabm.gs-pub th{text-align:left;padding:8px 8px}
 .tabm.gs-pub td:first-child{font-weight:700}
 .pill.nic{color:var(--tekst3);border-color:var(--ramka);background:transparent}
+@media (max-width:520px){.kal-sty .mk-d>span:not(.n):not(.k){display:none}}
 .gs-zap-st{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
 .gs-zap-st .mala{margin:0}
 .tabm td .krok.krok-m+.mala{display:block;margin-top:2px;text-align:center}
@@ -5674,8 +5675,8 @@ function kartaStyczniaP() {
     <tbody>${g.osoby.map(o => `<tr class="${o.ja ? 'ja' : ''}"><th class="os" scope="row">${esc(o.l)}</th>${Array.from({ length: 31 }, (_, i) => { const c = (o.dni || '')[i], wd = (i + 4) % 7; return `<td class="${wd >= 5 ? 'we' : ''}">${c === 'F' || c === 'R' ? `<span class="k ${c}${(o.sz || []).includes(i + 1) ? ' sz' : ''}">${c}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>`).join('');
   return `<section class="karta"><div class="karta-gl"><div><span class="etykieta">${esc(t('sty_mies'))}</span><h2 style="font-size:34px;margin-top:4px">${esc(t('gr_tyt'))}</h2></div><span class="pill tak">${ik.ok} ${esc(t('gr_tak'))}${ost ? ` ${new Date(ost).getDate()}.${pad2(new Date(ost).getMonth() + 1)} ${czasZ(new Date(ost))}` : ''}</span></div>
       ${n ? `<div class="duza">${esc(t('zm')(n))}</div><div class="duza-p">≈ ${zl(zar)} · ${esc(t('orient'))}${smN ? ' · ' + esc(t('sm_n')(smN)) : ''}</div>` : `<p class="opis">${esc(t('sty_brak'))}</p>`}
-      <div style="margin-top:12px">${kal}</div>
-      <div class="leg-p">${Object.values(dni).some(x => x.sz) ? `<span>${kL('F sz', 'F')} ${esc(t('sty_szef'))}</span>` : ''}${altR.length ? `<span>${kL('F alt', 'F')} ${esc(t('alt_leg'))}: ${esc(altR.map(rolaT).join(', '))}</span>` : ''}${smN ? `<span>${kL('F sm', 'F')} ${esc(t('sm_leg'))}</span>` : ''}</div>
+      <div class="kal-sty" style="margin-top:12px">${kal}</div>
+      <div class="leg-p">${n ? `<span>${kL('F', 'F')} ${esc(t('fab'))}</span><span>${kL('R', 'R')} ${esc(t('res'))}</span>` : ''}${Object.values(dni).some(x => x.sz) ? `<span>${kL('F sz', 'F')} ${esc(t('sty_szef'))}</span>` : ''}${altR.length ? `<span>${kL('F alt', 'F')} ${esc(t('alt_leg'))}: ${esc(altR.map(rolaT).join(', '))}</span>` : ''}${smN ? `<span>${kL('F sm', 'F')} ${esc(t('sm_leg'))}</span>` : ''}</div>
     </section>${tab}`;
 }
 Object.assign(TXT.pl, { nav_sek: 'Grafik sekcji', sty_mies: 'Styczeń 2027', sty_nie: 'Grafik na styczeń pojawi się tutaj zaraz po publikacji — najpóźniej 27 grudnia.',
