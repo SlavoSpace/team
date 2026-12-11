@@ -41,6 +41,24 @@ Dokument `sekcje` trzyma identyfikatory osób (`osoby.id`), nie kluczy kart — 
 Lista do wyboru i nazwiska z funkcji `team_prowadzacy` (HR, Architekt, Zarząd): osoby z dostępem do Zespołu.
 Osoba bez roli HR Grafik, HR Manager albo Zarząd ma przy nazwisku podpowiedź, żeby nadać rolę w managerze.
 
+## 1.8 · 11.12.2026 — publikacja grafiku sekcji, prowadzący sekcje, „Mój grafik”
+
+- Grafik sekcji (styczeń): „Opublikuj” / „Opublikuj zmiany” / „Wycofaj publikację” dla każdej sekcji osobno. Okno potwierdzenia
+  pokazuje braki obsady, dni bez szefa i dni sprzeczne z urlopem lub „nie może” (można opublikować mimo to). Publikacja to `dane.pub`
+  w wierszu sekcji (`team_grafik`): numer, data, kto, dni osób, rola dnia, dni szefa i dyżury Social Media.
+- Stan sekcji: „Nieułożony”, „Ułożony, nieopublikowany”, „Opublikowany”, „Zmiany do publikacji: N dni”; karta „Publikacja · styczeń 2027”
+  zbiera stan 7 sekcji i ostatnią publikację (data, kto).
+- Prowadzący sekcję (HR Grafik i Zarząd wskazani w „Sekcje”) widzą grafik wszystkich sekcji, a układają i publikują tylko swoją;
+  HR Grafik ma zakładkę „Grafik sekcji”. Zapotrzebowanie ręczne — w wierszu sekcji; tryby dni (auto / zwykły / zamknięte) — tylko HR.
+  HR Grafik widzi nieobecność jako „N”, bez powodu.
+- Pracownik (Grafik): „Mój grafik” — styczeń z opublikowanych sekcji, szacunek zarobków z własnej stawki, pod nim grafik jego ról
+  (rola razem ze swoim szefem, „Imię N.”); PL i UA. Przed publikacją — krótka informacja.
+- Wylogowanie czyści pamięć grafiku (niezapisane zmiany wysyła wcześniej).
+- Baza (migracja `team_18_publikacja`): `team_grafik_ludzie` (osoby, role, preferencje i nieobecności miesiąca dla układających;
+  bez stawek i telefonów) i `team_grafik_moj` (pracownik: jego dni i grafik jego ról z opublikowanych sekcji; bez stawek i kwot).
+  Grudzień bez zmian.
+- Następna wersja (22.12): zamiany („Zmiana w grafiku” / „Widzę”), instrukcje PL/UA.
+
 ## 1.7.1 · 10.12.2026 — grafik sekcji od stycznia
 
 - Harmonogram (HR Manager): przełącznik Grudzień / Styczeń. Grudzień zostaje w dotychczasowym widoku bez zmian; styczeń to grafik
